@@ -50,10 +50,20 @@ from memory or from an SD card, one record at a time, into a fixed buffer.
 
 Built on TinyMaterialDesign and TinyFonts, see `src/TinyMobi/MobiReaderApp.h`.
 
-- Page-by-page reading with swipe navigation.
-- Tappable links: the table of contents is part of the text.
+- Page-by-page reading with swipe navigation (also from the page margins).
+- Tappable links: the table of contents is part of the text. Other taps on the
+  page call `onTapPage`, e.g. to toggle an immersive mode.
 - Headings, images in the text (JPEG, PNG and GIF, tap to view full screen), a title
   bar with the page number, and the JPEG cover on the first page.
+- The title bar can be hidden (`setTitleBarVisible()`) and given its own colors
+  (`setTitleBarColors()`). The open dialog and the bookmarks can use their own fonts
+  (`setDialogTypography()`).
+- Optional cover cache (`loadCachedCover` / `storeCachedCover`), because decoding
+  a JPEG is slow on a microcontroller. The callbacks get a key per book and screen
+  size that can be used as a file name.
+- Different screen sizes: `pageStarts()` / `pageIndex()` and `restorePages()` move
+  the reading position to a reader of another size. Pages are fitted again when
+  they are shown.
 - A system menu with a settings screen: dark mode, navigation buttons, page number.
 
 Limitations (DRM, images are not decoded, and others) are listed in

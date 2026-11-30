@@ -89,6 +89,12 @@ class MobiReaderApp {
   /// return doc.open() == Error::None). Set by the sketch.
   std::function<bool(const std::string& path)> openBook;
 
+  /// \brief Optional cache of the decoded covers (see MobiCover::loadCached):
+  /// e.g. a file per key, as decoding a JPEG is slow on a microcontroller. The
+  /// key identifies the book and the screen size.
+  std::function<bool(const std::string& key, tinygpu::Surface<RGB_T>& cover)> loadCachedCover;
+  std::function<void(const std::string& key, const tinygpu::Surface<RGB_T>& cover)> storeCachedCover;
+
   /// \brief The folder the open dialog starts in.
   std::string libraryDir = "/";
 
@@ -140,6 +146,20 @@ class MobiReaderApp {
     buildMenu();
     buildSettings();
     cover_.view.onNext = [this]() { next(); };
+    text_.onTap = [this]() {
+      if (onTapPage) onTapPage();
+    };
+    swipeArea_.onTap = [this]() {
+      if (onTapPage) onTapPage();
+    };
+    swipeArea_.onSwipe = [this](bool toNext) {
+      if (toNext) {
+        next();
+      } else {
+        previous();
+      }
+    };
+    screen.addWidget(swipeArea_);  // below the text: swipes that start in its margins
     screen.addWidget(text_);
     screen.addWidget(prev_);
     screen.addWidget(next_);
@@ -172,17 +192,19 @@ class MobiReaderApp {
     };
     fileDialog_.onCancel = doc_.isOpen() ? std::function<void()>([this]() { closeFileDialog(); })
                                          : std::function<void()>();
-    fileDialog_.setTheme(dark_ ? darkTheme_ : lightTheme_);
+    fileDialog_.setTheme(dialogTheme());
     fileDialog_.open(tinymd::Bounds(8, titleHeight() + 4, w - 16, h - titleHeight() - 12), "Open book", libraryDir,
                      bookExtensions);
     // a fixed widget, not a dialog: the title bar and its menu stay usable
     fileDialog_.panel().visible = true;
+    setPageInputEnabled(false);
     app_.screen().invalidate();
   }
 
   /// \brief Hides the open dialog (e.g. when the menu is opened).
   void closeFileDialog() {
     fileDialog_.panel().visible = false;
+    setPageInputEnabled(true);
     app_.screen().invalidate();
   }
 
@@ -194,6 +216,8 @@ class MobiReaderApp {
     bookTitle_ = md.title[0] != 0 ? md.title : "Book";
     aboutText_ = std::string("Author: ") + md.author + "\nPublisher: " + md.publisher + "\nLanguage: " + md.language;
     coverShown_ = false;
+    cover_.loadCached = loadCachedCover;
+    cover_.storeCached = storeCachedCover;
     cover_.load(doc_, app_.width(), app_.height());
     bookmarks_.clear();
     history_.clear();
@@ -277,6 +301,26 @@ class MobiReaderApp {
     const MaterialTheme<RGB_T>& theme = dark ? darkTheme_ : lightTheme_;
     app_.screen().setTheme(theme);
     settings_.setTheme(theme);
+    applyDialogTheme();  // also to an open dialog (after the screen theme)
+    app_.screen().invalidate();
+  }
+
+  /// \brief The fonts of the open dialog and the bookmarks (by
+  /// default the fonts of the reader), e.g. those of the other dialogs of a
+  /// system. The page text keeps the fonts of the reader.
+  void setDialogTypography(const tinymd::Typography<RGB_T>& typography) {
+    dialogTypography_ = typography;
+    hasDialogTypography_ = true;
+    applyDialogTheme();
+    app_.screen().invalidate();
+  }
+
+  /// \brief Colors of the title bar (e.g. to match other apps: the primary color
+  /// with its text color). Call after begin(); by default the bar has the
+  /// surface colors of the theme.
+  void setTitleBarColors(RGB_T background, RGB_T foreground) {
+    appBar_.setColorOverride(background, foreground);
+    pageLabel_.setColor(foreground);
     app_.screen().invalidate();
   }
 
@@ -289,6 +333,44 @@ class MobiReaderApp {
     pageNumberVisible_ = visible;
     updateTitle();  // the title may use the space of the page number
     updateVisibility();
+  }
+
+  /// \brief Shows or hides the title bar (with the menu): hidden, the text
+  /// gets its space (e.g. an immersive reading mode). The shown page is
+  /// fitted again.
+  void setTitleBarVisible(bool visible) {
+    if (visible == titleBarVisible_) return;
+    titleBarVisible_ = visible;
+    layout();
+    if (!starts_.empty() && !coverShown_) {
+      starts_.resize(current_ + 1);  // the pages after it are fitted again
+      showPage(current_);
+    }
+    updateVisibility();
+  }
+  bool isTitleBarVisible() const { return titleBarVisible_; }
+
+  /// \brief Called when the page text is tapped outside of links and images.
+  std::function<void()> onTapPage;
+
+  /// \brief The starts of the pages known so far and the index of the shown
+  /// one, e.g. to give them to a new reader for another screen size (see
+  /// restorePages()).
+  const std::vector<Position>& pageStarts() const { return starts_; }
+  uint32_t pageIndex() const { return current_; }
+  bool isCoverShown() const { return coverShown_; }
+
+  /// \brief Shows page index of the page starts (from pageStarts() of a reader
+  /// of the same book). Pages that were made for another size are fitted
+  /// again when they are shown: nothing is left out or repeated.
+  void restorePages(const std::vector<Position>& starts, uint32_t index, bool cover) {
+    if (starts.empty() || index >= starts.size()) return;
+    starts_ = starts;
+    starts_.resize(index + 1);  // the pages after it are fitted again
+    history_.clear();
+    coverShown_ = false;
+    showPage(index);
+    if (cover && cover_.has()) showCover();
   }
 
   /// \brief True if the page number is shown in the title bar (the default).
@@ -339,6 +421,7 @@ class MobiReaderApp {
 
  private:
   static constexpr int32_t kMargin = 12;
+  static constexpr int32_t kTextMargin = 6;  // around the page text
   static constexpr int32_t kTitleHeight = 56;
   static constexpr int32_t kNavHeight = 56;
   static constexpr int32_t kButtonWidth = 100;
@@ -434,6 +517,8 @@ class MobiReaderApp {
     /// \brief Called with true for a swipe to the left (next page) and false for a
     /// swipe to the right (previous page).
     std::function<void(bool)> onSwipe;
+    /// \brief A tap that is not on a link or an image.
+    std::function<void()> onTap;
     /// \brief Called with the target of a tapped link.
     std::function<void(const std::string&)> onLink;
     /// \brief Called with the PalmDB record of a tapped image.
@@ -451,21 +536,33 @@ class MobiReaderApp {
       links_ = std::move(links);
       headings_ = std::move(headings);
       this->setText(text.c_str());
+      linesValid_ = false;
+    }
+
+    /// \brief The number of characters of the page text (as set) in the lines
+    /// that fit the height: the end of the last word of the last line that
+    /// fits. 0 if no line with words fits.
+    size_t fittingChars(int32_t width, int32_t height) const {
+      const std::vector<Line>& all = lines(width);
+      size_t end = 0;
+      for (const Line& l : all) {
+        if (l.y + l.height - this->bounds.y > height) break;
+        if (!l.words.empty()) end = l.words.back().end;
+      }
+      return end;
     }
 
     /// \brief The height the page text needs at the given width.
     int32_t textHeight(int32_t width) const {
-      std::vector<Line> lines;
-      layoutLines(width, lines);
-      return lines.empty() ? 0 : lines.back().y + lines.back().height - this->bounds.y;
+      const std::vector<Line>& all = lines(width);
+      return all.empty() ? 0 : all.back().y + all.back().height - this->bounds.y;
     }
+
 
     void draw(tinygpu::ISurface<RGB_T>& target) override {
       const tinymd::MaterialTheme<RGB_T>& t = this->theme();
       const RGB_T background = t.colors.background;
-      std::vector<Line> lines;
-      layoutLines(this->bounds.w, lines);
-      for (const Line& l : lines) {
+      for (const Line& l : lines(this->bounds.w)) {
         if (l.pic != nullptr) {
           const int32_t x = this->bounds.x + (this->bounds.w - static_cast<int32_t>(l.pic->width())) / 2;
           target.drawSprite(static_cast<size_t>(x < 0 ? 0 : x), static_cast<size_t>(l.y), *l.pic);
@@ -489,6 +586,10 @@ class MobiReaderApp {
         uint32_t record = 0;
         if (onImage && imageAt(event.point.x, event.point.y, record)) {
           onImage(record);
+          return true;
+        }
+        if (onTap) {
+          onTap();
           return true;
         }
         return false;
@@ -528,8 +629,28 @@ class MobiReaderApp {
       int32_t height = 0;        // font height (or picture height) plus spacing
     };
 
+    /// \brief The lines of the page at the width: laid out once per text,
+    /// width, position and fonts (the page is fitted, drawn and hit tested).
+    const std::vector<Line>& lines(int32_t width) const {
+      const auto& theme = this->theme();
+      const void* body = tinymd::fontForTypographyRole(tinymd::TypographyRole::kBody, theme);
+      const void* title = tinymd::fontForTypographyRole(tinymd::TypographyRole::kTitle, theme);
+      if (!linesValid_ || linesWidth_ != width || linesY_ != this->bounds.y || linesBody_ != body ||
+          linesTitle_ != title) {
+        layoutLines(width, lines_);
+        linesValid_ = true;
+        linesWidth_ = width;
+        linesY_ = this->bounds.y;
+        linesBody_ = body;
+        linesTitle_ = title;
+      }
+      return lines_;
+    }
+
     /// The marker character of an image in the page text (see TinyMobi.h).
     static constexpr char kImageMarker = '\x06';
+    /// Line widths this close to the width are measured as a whole.
+    static constexpr int32_t kFitTolerance = 3;
 
     /// An image line: the picture of the image at position ps (blank if it has none).
     void imageLine(size_t ps, tinygpu::IFont<RGB_T>* font, std::vector<Line>& out) const {
@@ -588,7 +709,28 @@ class MobiReaderApp {
       Line line;
       line.font = font;
       line.heading = heading;
-      auto fits = [&](const std::string& s) { return static_cast<int32_t>(font->measureTextWidth(s.c_str())) <= width; };
+      // each word is measured once: the width of a line is the sum of its words
+      // and spaces; only a sum close to the width is checked on the whole line
+      // (kerning, rounding)
+      auto measure = [&](const std::string& s) { return static_cast<int32_t>(font->measureTextWidth(s.c_str())); };
+      // a font may add spacing between characters, which the widths of the
+      // single words leave out: joining two words with a space adds the
+      // space and joinW (the spacing on both sides of the space)
+      const int32_t spaceW = measure(" ");
+      const int32_t letterW = measure("n");
+      int32_t joinW = measure("n n") - 2 * letterW - spaceW;
+      if (joinW < 0) joinW = 0;
+      const int32_t gapW = spaceW + joinW;
+      int32_t lineW = 0;
+      std::string word, candidate;
+      auto fits = [&](int32_t sum) {
+        if (sum <= width - kFitTolerance) return true;
+        if (sum > width + kFitTolerance) return false;
+        candidate = line.text;
+        candidate += ' ';
+        candidate += word;
+        return measure(candidate) <= width;
+      };
       auto endLine = [&]() {
         out.push_back(line);
         line = Line();
@@ -603,15 +745,21 @@ class MobiReaderApp {
           continue;
         }
         if (wb == std::string::npos) continue;
-        const std::string word = text.substr(wb, i - wb);
-        const std::string candidate = line.text.empty() ? word : line.text + " " + word;
-        if (!line.text.empty() && !fits(candidate)) {
+        word.assign(text, wb, i - wb);
+        const int32_t wordW = measure(word);
+        if (!line.text.empty() && !fits(lineW + gapW + wordW)) {
           endLine();
           line.text = word;
           line.words.push_back(Word{wb, i, 0});
+          lineW = wordW;
         } else {
           line.words.push_back(Word{wb, i, line.text.empty() ? 0 : line.text.size() + 1});
-          line.text = candidate;
+          if (!line.text.empty()) {
+            line.text += ' ';
+            lineW += gapW;
+          }
+          line.text += word;
+          lineW += wordW;
         }
         wb = std::string::npos;
       }
@@ -622,9 +770,7 @@ class MobiReaderApp {
     /// \brief Finds the image under the point (x, y), if any.
     bool imageAt(int32_t x, int32_t y, uint32_t& record) const {
       if (images_.empty()) return false;
-      std::vector<Line> lines;
-      layoutLines(this->bounds.w, lines);
-      for (const Line& l : lines) {
+      for (const Line& l : lines(this->bounds.w)) {
         const int32_t top = l.y - spacing_ / 2;
         const int32_t bottom = l.y + l.height - spacing_ / 2;
         if (y < top || y >= bottom) continue;
@@ -638,10 +784,8 @@ class MobiReaderApp {
     /// \brief Finds the link under the point (x, y), if any.
     bool linkAt(int32_t x, int32_t y, std::string& target) const {
       if (links_.empty()) return false;
-      std::vector<Line> lines;
-      layoutLines(this->bounds.w, lines);
       const std::string& text = this->text();
-      for (const Line& l : lines) {
+      for (const Line& l : lines(this->bounds.w)) {
         // the space between two lines is shared: each line takes half of it on either side
         const int32_t top = l.y - spacing_ / 2;
         const int32_t bottom = l.y + l.height - spacing_ / 2;
@@ -667,6 +811,12 @@ class MobiReaderApp {
     std::vector<PageLink> links_;
     std::vector<Span> headings_;
     std::vector<PageImage> images_;
+    // the layout of lines() (see there)
+    mutable std::vector<Line> lines_;
+    mutable bool linesValid_ = false;
+    mutable int32_t linesWidth_ = 0, linesY_ = 0;
+    mutable const void* linesBody_ = nullptr;
+    mutable const void* linesTitle_ = nullptr;
   };
 
   /// \brief The place of the page number: left of the menu icon, in the title bar.
@@ -835,7 +985,7 @@ class MobiReaderApp {
     bookmarkRows_.clear();
     bookmarksPanel_ = tinymd::Container<RGB_T>(panel);
     bookmarksBackground_ = tinymd::Card<RGB_T>(panel);
-    bookmarksPanel_.setTheme(dark_ ? darkTheme_ : lightTheme_);
+    bookmarksPanel_.setTheme(dialogTheme());
     bookmarksPanel_.addChild(bookmarksBackground_);
 
     auto addRow = [this](const tinymd::Bounds& rect, const std::string& label, std::function<void()> onClick) {
@@ -908,6 +1058,9 @@ class MobiReaderApp {
     appBar_.bounds = tinymd::Bounds(0, 0, w, titleHeight());
     menuButton_.bounds = appBar_.trailingRect();
     text_.bounds = textBounds();
+    // above the navigation buttons: a tap on a disabled button does nothing
+    const int32_t top = titleBarVisible_ ? titleHeight() : 0;
+    swipeArea_.bounds = tinymd::Bounds(0, top, w, h - top - navHeight());
     pageLabel_.bounds = pageLabelBounds(pageLabel_.bounds.w);
     const int32_t buttonY = h - navBarHeight() + 8;
     prev_.bounds = tinymd::Bounds(kMargin, buttonY, buttonWidth(), 40);
@@ -920,9 +1073,9 @@ class MobiReaderApp {
   tinymd::Bounds textBounds() const {
     const int32_t w = app_.width();
     const int32_t h = app_.height();
-    const int32_t top = titleHeight() + kMargin;
-    const int32_t bottom = h - navHeight() - kMargin;
-    return tinymd::Bounds(kMargin, top, w - 2 * kMargin, bottom - top);
+    const int32_t top = (titleBarVisible_ ? titleHeight() : 0) + kTextMargin;
+    const int32_t bottom = h - navHeight() - kTextMargin;
+    return tinymd::Bounds(kTextMargin, top, w - 2 * kTextMargin, bottom - top);
   }
 
   /// \brief The height of the navigation buttons at the bottom (0 if they are hidden).
@@ -934,9 +1087,10 @@ class MobiReaderApp {
     const bool cover = coverShown_ && cover_.has();
     cover_.view.visible = cover;
     text_.visible = !cover;
-    appBar_.visible = !cover;
-    menuButton_.visible = !cover;
-    pageLabel_.visible = !cover && pageNumberShown();
+    swipeArea_.visible = !cover;
+    appBar_.visible = !cover && titleBarVisible_;
+    menuButton_.visible = !cover && titleBarVisible_;
+    pageLabel_.visible = !cover && titleBarVisible_ && pageNumberShown();
     prev_.visible = buttonsVisible_ && !cover;
     next_.visible = buttonsVisible_ && !cover;
     app_.screen().invalidate();
@@ -952,7 +1106,29 @@ class MobiReaderApp {
     if (!eof) cut = cutAtWord(text) || cut;
     cut = fitText(text) || cut;
     // the page ends where its text ends
-    Position end = endOf(starts_[index], text.size());
+    Position end = endOf(text.size());
+    if (index + 1 < starts_.size() && end != starts_[index + 1]) {
+      // the next page was made for another size (see restorePages())
+      const Position next = starts_[index + 1];
+      bool kept = false;
+      if (before(next, end)) {
+        // more fits now: end where the next page starts (nothing twice)
+        for (size_t n = 0; n < candidateEnds_.size() && n <= text.size(); ++n) {
+          if (candidateEnds_[n] == next) {
+            text.resize(n);
+            end = next;
+            kept = true;
+            break;
+          }
+        }
+      } else if (starts_.size() < kMaxPages) {
+        starts_.insert(starts_.begin() + index + 1, end);  // less fits: a page in between
+        kept = true;
+      }
+      // otherwise the later starts do not match this page: they are dropped
+      // and the next page starts at end (below), so nothing is left out or repeated
+      if (!kept) starts_.resize(index + 1);
+    }
     if (index + 1 == starts_.size() && (!eof || cut) && starts_.size() < kMaxPages) {
       starts_.push_back(end);
     }
@@ -967,23 +1143,29 @@ class MobiReaderApp {
   /// the book was reached.
   bool readCandidate(Position start, std::string& text) {
     text.clear();
+    // the position after each byte: the end of the page without a second
+    // seek (a seek decodes the text from the start of its record or part)
+    candidateEnds_.clear();
+    candidateEnds_.push_back(start);
     if (doc_.seek(start) != Error::None) return true;
     uint8_t b = 0;
     while (text.size() < kPageBytes) {
       if (doc_.read(&b, 1) == 0) return true;
       text.push_back(static_cast<char>(b));
+      candidateEnds_.push_back(doc_.position());
     }
     return doc_.read(&b, 1) == 0;  // true if nothing follows
   }
 
-  /// \brief Position after the first n bytes of the text that starts at start.
-  Position endOf(Position start, size_t n) {
-    if (doc_.seek(start) != Error::None) return start;
-    uint8_t b = 0;
-    for (size_t i = 0; i < n; ++i) {
-      if (doc_.read(&b, 1) == 0) break;
-    }
-    return doc_.position();
+  /// \brief True if a is before b in the text.
+  static bool before(const Position& a, const Position& b) {
+    return a.section < b.section || (a.section == b.section && a.offset < b.offset);
+  }
+
+  /// \brief Position after the first n bytes of the text read by readCandidate().
+  Position endOf(size_t n) const {
+    if (candidateEnds_.empty()) return Position(0, 0);
+    return candidateEnds_[n < candidateEnds_.size() ? n : candidateEnds_.size() - 1];
   }
 
   /// \brief Cuts the text after its last word. Returns true if something was cut.
@@ -1002,8 +1184,11 @@ class MobiReaderApp {
   /// the title bar) is removed.
   static void stripLinks(const std::string& text, std::string& out, std::vector<PageLink>& links,
                          std::vector<Span>& headings, std::vector<ImageSpan>& images,
-                         const std::string& hiddenHeading) {
+                         const std::string& hiddenHeading, std::vector<uint32_t>* rawIndex = nullptr) {
     out.clear();
+    // rawIndex: the index in text of each character of out (and of the end)
+    if (rawIndex != nullptr) rawIndex->clear();
+    uint32_t pos = 0;
     links.clear();
     headings.clear();
     images.clear();
@@ -1012,7 +1197,9 @@ class MobiReaderApp {
     bool inHead = false, inTarget = false, inLink = false;
     bool inImage = false;
     uint32_t imageRecord = 0;
-    for (char ch : text) {
+    for (size_t at = 0; at < text.size(); ++at) {
+      const char ch = text[at];
+      pos = static_cast<uint32_t>(at);
       const uint8_t b = static_cast<uint8_t>(ch);
       if (b == kHeadBegin) {
         headBegin = out.size();
@@ -1028,6 +1215,7 @@ class MobiReaderApp {
           inImage = false;
           images.push_back(ImageSpan{out.size(), imageRecord});
           out.push_back('\x06');  // the image placeholder (PageTextBlock draws the picture)
+          if (rawIndex != nullptr) rawIndex->push_back(pos);
         } else if (b >= '0' && b <= '9') {
           imageRecord = imageRecord * 10 + (b - '0');
         }
@@ -1045,12 +1233,14 @@ class MobiReaderApp {
       } else {
         if (b == '\n' && out.empty()) continue;  // no empty line at the top of the page
         out.push_back(ch);
+        if (rawIndex != nullptr) rawIndex->push_back(pos);
         if (inLink) cur.end = out.size();
       }
     }
     // a link or heading cut by the end of the page: keep its visible part
     if (inLink && !inTarget && cur.end > cur.begin) links.push_back(cur);
     if (inHead && out.size() > headBegin) headings.push_back(Span{headBegin, out.size()});
+    if (rawIndex != nullptr) rawIndex->push_back(static_cast<uint32_t>(text.size()));
 
     // a first heading that is the book title is not shown again (the title bar has it)
     if (!headings.empty() && headings[0].begin == 0 && !hiddenHeading.empty() &&
@@ -1058,6 +1248,7 @@ class MobiReaderApp {
       size_t cut = headings[0].end;
       while (cut < out.size() && out[cut] == '\n') ++cut;
       out.erase(0, cut);
+      if (rawIndex != nullptr) rawIndex->erase(rawIndex->begin(), rawIndex->begin() + static_cast<std::ptrdiff_t>(cut));
       headings.erase(headings.begin());
       for (Span& h : headings) {
         h.begin -= cut;
@@ -1091,18 +1282,55 @@ class MobiReaderApp {
   /// \brief Cuts whole words until the text fits the text area. Returns true if
   /// something was cut. The text is measured without its link markers.
   bool fitText(std::string& text) {
-    bool cut = false;
     setText(text);  // the text block gets the headings and images too: its height depends on them
-    while (!text.empty() && text_.textHeight(text_.bounds.w) > text_.bounds.h) {
-      if (text.size() < 2) break;
-      size_t sp = text.find_last_of(" \n\t\r", text.size() - 2);
-      if (sp == std::string::npos || sp == 0) break;
-      text.resize(sp);
-      cut = true;
-      setText(text);
+    if (text.size() < 2 || fitsPage()) return false;
+    // one layout: the page ends after the last word of the last line that fits
+    // (the lines before a cut are laid out the same way without the rest)
+    const size_t shownEnd = text_.fittingChars(text_.bounds.w, text_.bounds.h);
+    if (shownEnd > 0 && shownEnd < rawIndex_.size()) {
+      const size_t cut = rawIndex_[shownEnd];
+      if (cut >= 1 && cut + 1 < text.size()) {
+        const char c = text[cut];
+        if (c == ' ' || c == '\n' || c == '\t' || c == '\r') {
+          const std::string before = text;
+          setText(text.substr(0, cut));
+          if (fitsPage()) {
+            text.resize(cut);
+            return true;
+          }
+          setText(before);  // not as expected: search below
+        }
+      }
     }
-    return cut;
+    // the places where the text can be cut (before a space, not at the ends)
+    std::vector<size_t> cuts;
+    for (size_t i = 1; i + 1 < text.size(); ++i) {
+      const char c = text[i];
+      if (c == ' ' || c == '\n' || c == '\t' || c == '\r') cuts.push_back(i);
+    }
+    if (cuts.empty()) return false;
+    // binary search for the longest text that fits (the height grows with the
+    // text): a few layouts instead of one per word
+    const std::string full = text;
+    size_t lo = 0, hi = cuts.size();
+    size_t best = 0;  // nothing fits: the first word(s) anyway
+    while (lo < hi) {
+      const size_t mid = lo + (hi - lo) / 2;
+      setText(full.substr(0, cuts[mid]));
+      if (fitsPage()) {
+        best = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    text = full.substr(0, cuts[best]);
+    setText(text);
+    return true;
   }
+
+  /// \brief True if the text that was set fits the text area.
+  bool fitsPage() { return text_.textHeight(text_.bounds.w) <= text_.bounds.h; }
 
   /// \brief Shows the page text (raw, with markers): the links, headings and images
   /// are set, and each image is decoded to fit the text area.
@@ -1111,7 +1339,7 @@ class MobiReaderApp {
     std::vector<PageLink> links;
     std::vector<Span> headings;
     std::vector<ImageSpan> spans;
-    stripLinks(raw, shown, links, headings, spans, bookTitle_);
+    stripLinks(raw, shown, links, headings, spans, bookTitle_, &rawIndex_);
     std::vector<PageImage> images;
     for (const ImageSpan& span : spans) {
       images.push_back(PageImage{span.begin, span.record,
@@ -1202,6 +1430,55 @@ class MobiReaderApp {
   tinymd::Label<RGB_T> settingsHint_;
   tinymd::Button<RGB_T> settingsDone_;
   MobiCover<RGB_T, Doc> cover_;
+
+  /// The page below the title bar without drawing: a swipe left or right
+  /// that does not start on the text (e.g. in its margins) turns the page.
+  class SwipeArea : public tinymd::Widget<RGB_T> {
+   public:
+    std::function<void(bool toNext)> onSwipe;
+    std::function<void()> onTap;
+    void draw(tinygpu::ISurface<RGB_T>&) override {}
+    bool onGesture(const tinygpu::GestureEvent& event) override {
+      if (event.phase != tinygpu::GesturePhase::kEnded) return false;
+      if (event.type == tinygpu::GestureType::kTap && onTap) {
+        onTap();
+        return true;
+      }
+      if (event.type == tinygpu::GestureType::kSwipeLeft || event.type == tinygpu::GestureType::kSwipeRight) {
+        if (onSwipe) onSwipe(event.type == tinygpu::GestureType::kSwipeLeft);
+        return true;
+      }
+      return false;
+    }
+  };
+  SwipeArea swipeArea_;
+  bool titleBarVisible_ = true;
+  tinymd::Typography<RGB_T> dialogTypography_;
+  bool hasDialogTypography_ = false;
+
+  MaterialTheme<RGB_T> dialogTheme_;  // see dialogTheme(): the widgets keep a pointer to it
+
+  /// \brief The theme of the dialogs: the reader's, with setDialogTypography().
+  /// A member (updated here), as the widgets keep a pointer to their theme.
+  const MaterialTheme<RGB_T>& dialogTheme() {
+    dialogTheme_ = dark_ ? darkTheme_ : lightTheme_;
+    if (hasDialogTypography_) dialogTheme_.typography = dialogTypography_;
+    return dialogTheme_;
+  }
+  /// \brief Updates the theme of the dialogs, also of one that is open.
+  void applyDialogTheme() {
+    const MaterialTheme<RGB_T>& theme = dialogTheme();
+    fileDialog_.setTheme(theme);
+    bookmarksPanel_.setTheme(theme);
+  }
+  /// \brief The page below the open dialog does not react to gestures
+  /// (e.g. a swipe in the strip beside the dialog).
+  void setPageInputEnabled(bool on) {
+    text_.enabled = on;
+    swipeArea_.enabled = on;
+  }
+  std::vector<Position> candidateEnds_;  // see readCandidate()
+  std::vector<uint32_t> rawIndex_;       // see setText(): the raw index of each shown character
   bool coverShown_ = false;
   bool reopenDialog_ = false;
   bool dark_ = true;

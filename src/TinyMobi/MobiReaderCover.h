@@ -4,8 +4,11 @@
  * @brief The JPEG cover of a book for the reader GUI: decoded with TinyJPEG
  * into a sprite, and shown full screen as a page of its own.
  */
+#include <cstdio>
+#include <cstring>
 #include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "TinyJPEGDecoder.h"
@@ -60,6 +63,15 @@ class MobiCover {
   /// \brief The page widget that shows the cover (full screen).
   Page view;
 
+  /// \brief Optional cache of the decoded cover (decoding a JPEG is slow on a
+  /// microcontroller): loadCached fills the cover (the screen size, the image
+  /// centred on black) and returns true if it had it; storeCached is called
+  /// with a cover that was decoded. key identifies the book and the screen
+  /// size (e.g. "1a2b3c4d_480x320", usable as a file name): a cover is only
+  /// valid for its key.
+  std::function<bool(const std::string& key, tinygpu::Surface<RGB_T>& cover)> loadCached;
+  std::function<void(const std::string& key, const tinygpu::Surface<RGB_T>& cover)> storeCached;
+
   /// \brief True if the book has a JPEG cover that was decoded.
   bool has() const { return has_; }
 
@@ -79,6 +91,8 @@ class MobiCover {
       const uint32_t cover = doc.info().coverRecord;
       uint32_t len = 0;
       if (cover == kNoRecord || doc.recordLength(cover, len) != Error::None || len == 0) return false;
+      const std::string key = (loadCached || storeCached) ? cacheKey(doc, len, width, height) : std::string();
+      if (loadCached && loadFromCache(key, width, height)) return true;
       std::vector<uint8_t> bytes(len);
       size_t n = 0;
       if (doc.readRecord(cover, bytes.data(), bytes.size(), n) != Error::None) return false;
@@ -122,6 +136,44 @@ class MobiCover {
       decoder.setUserData(this);
       decoder.setCallback(&MobiCover::onCoverBlock);
       if (decoder.drawJpg(0, 0, bytes.data(), n) != JDR_OK) {
+        cover_.reset();
+        return false;
+      }
+      view.setImage(cover_.get());
+      view.bounds = tinymd::Bounds(0, 0, width, height);
+      has_ = true;
+      if (storeCached) storeCached(key, *cover_);
+      return true;
+    }
+
+    /// \brief The cache key of the cover: a hash of the title, the author and
+    /// the cover record (index and length), and the screen size.
+    static std::string cacheKey(Doc& doc, uint32_t coverLen, int32_t width, int32_t height) {
+      uint32_t h = 2166136261u;  // FNV-1a
+      auto add = [&h](const void* data, size_t n) {
+        const uint8_t* p = static_cast<const uint8_t*>(data);
+        for (size_t i = 0; i < n; ++i) {
+          h ^= p[i];
+          h *= 16777619u;
+        }
+      };
+      const Metadata& md = doc.metadata();
+      add(md.title, strlen(md.title));
+      add("\n", 1);
+      add(md.author, strlen(md.author));
+      const uint32_t record = doc.info().coverRecord;
+      add(&record, sizeof(record));
+      add(&coverLen, sizeof(coverLen));
+      char key[40];
+      snprintf(key, sizeof(key), "%08lx_%ldx%ld", static_cast<unsigned long>(h), static_cast<long>(width),
+               static_cast<long>(height));
+      return key;
+    }
+
+    /// \brief The cover from loadCached (false if it does not have it).
+    bool loadFromCache(const std::string& key, int32_t width, int32_t height) {
+      cover_.reset(new tinygpu::Surface<RGB_T>(static_cast<size_t>(width), static_cast<size_t>(height), tinygpu::FontRGB565));
+      if (!cover_->begin() || !loadCached(key, *cover_)) {
         cover_.reset();
         return false;
       }
