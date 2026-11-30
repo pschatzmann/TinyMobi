@@ -118,9 +118,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a947a48cbe7212fdd9edf7dc9f5d14dcc" id="r_a947a48cbe7212fdd9edf7dc9f5d14dcc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a947a48cbe7212fdd9edf7dc9f5d14dcc">load</a> (Doc &amp;doc, int32_t width, int32_t height)</td></tr>
 <tr class="memdesc:a947a48cbe7212fdd9edf7dc9f5d14dcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes the cover (a JPEG) into a sprite scaled to fit the top of the.  <br /></td></tr>
 <tr class="separator:a947a48cbe7212fdd9edf7dc9f5d14dcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a836ae7a67bc1473512e75a5f424d6849" id="r_a836ae7a67bc1473512e75a5f424d6849"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a836ae7a67bc1473512e75a5f424d6849">loadFromCache</a> (const std::string &amp;key, int32_t width, int32_t height)</td></tr>
+<tr class="memdesc:a836ae7a67bc1473512e75a5f424d6849"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cover from loadCached (false if it does not have it).  <br /></td></tr>
+<tr class="separator:a836ae7a67bc1473512e75a5f424d6849"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a578bfbc81b76f4ddbde93e1703f05ee0" id="r_a578bfbc81b76f4ddbde93e1703f05ee0"><td class="memItemLeft" align="right" valign="top">static std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a578bfbc81b76f4ddbde93e1703f05ee0">cacheKey</a> (Doc &amp;doc, uint32_t coverLen, int32_t width, int32_t height)</td></tr>
+<tr class="memdesc:a578bfbc81b76f4ddbde93e1703f05ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The cache key of the cover: a hash of the title, the author and the cover record (index and length), and the screen size.  <br /></td></tr>
+<tr class="separator:a578bfbc81b76f4ddbde93e1703f05ee0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50c35dea1d78a6d51a289b8ddcc91586" id="r_a50c35dea1d78a6d51a289b8ddcc91586"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a50c35dea1d78a6d51a289b8ddcc91586">onCoverBlock</a> (tinyjpeg::TinyJPEGDecoder &amp;decoder, int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t *data)</td></tr>
 <tr class="memdesc:a50c35dea1d78a6d51a289b8ddcc91586"><td class="mdescLeft">&#160;</td><td class="mdescRight">Receives the decoded blocks of the cover (TinyJPEG callback). Each decoded pixel is written to the target pixels it covers (nearest neighbour).  <br /></td></tr>
 <tr class="separator:a50c35dea1d78a6d51a289b8ddcc91586"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -133,11 +139,68 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a436d13ee47a1efb045d010df4c5409a3" id="r_a436d13ee47a1efb045d010df4c5409a3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classtinymobi_1_1MobiCover_1_1Page.html">Page</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a436d13ee47a1efb045d010df4c5409a3">view</a></td></tr>
 <tr class="memdesc:a436d13ee47a1efb045d010df4c5409a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The page widget that shows the cover (full screen).  <br /></td></tr>
 <tr class="separator:a436d13ee47a1efb045d010df4c5409a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a933ea0bec50cb97d4bc93ec0839a7eb8" id="r_a933ea0bec50cb97d4bc93ec0839a7eb8"><td class="memItemLeft" align="right" valign="top">std::function&lt; bool(const std::string &amp;key, tinygpu::Surface&lt; RGB_T &gt; &amp;cover)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a933ea0bec50cb97d4bc93ec0839a7eb8">loadCached</a></td></tr>
+<tr class="memdesc:a933ea0bec50cb97d4bc93ec0839a7eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional cache of the decoded cover (decoding a JPEG is slow on a microcontroller): loadCached fills the cover (the screen size, the image centred on black) and returns true if it had it; storeCached is called with a cover that was decoded. key identifies the book and the screen size (e.g. "1a2b3c4d_480x320", usable as a file name): a cover is only valid for its key.  <br /></td></tr>
+<tr class="separator:a933ea0bec50cb97d4bc93ec0839a7eb8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9869afefdf45d4c4958e224af305282d" id="r_a9869afefdf45d4c4958e224af305282d"><td class="memItemLeft" align="right" valign="top">std::function&lt; void(const std::string &amp;key, const tinygpu::Surface&lt; RGB_T &gt; &amp;cover)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiCover.html#a9869afefdf45d4c4958e224af305282d">storeCached</a></td></tr>
+<tr class="separator:a9869afefdf45d4c4958e224af305282d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename RGB_T = TINYMD_DEFAULT_RGB_T, typename Doc = MemoryMobi&gt;<br />
 class tinymobi::MobiCover&lt; RGB_T, Doc &gt;</div><p>The cover of a book. <a class="el" href="classtinymobi_1_1MobiCover.html#a947a48cbe7212fdd9edf7dc9f5d14dcc" title="Decodes the cover (a JPEG) into a sprite scaled to fit the top of the.">load()</a> decodes the JPEG cover of the open document into a sprite scaled to the largest size that fits the screen; view is the widget that shows it. Covers in other formats are not shown. </p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a578bfbc81b76f4ddbde93e1703f05ee0" name="a578bfbc81b76f4ddbde93e1703f05ee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a578bfbc81b76f4ddbde93e1703f05ee0">&#9670;&#160;</a></span>cacheKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static std::string <a class="el" href="classtinymobi_1_1MobiCover.html">tinymobi::MobiCover</a>&lt; RGB_T, Doc &gt;::cacheKey </td>
+          <td>(</td>
+          <td class="paramtype">Doc &amp;&#160;</td>
+          <td class="paramname"><em>doc</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t&#160;</td>
+          <td class="paramname"><em>coverLen</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>height</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The cache key of the cover: a hash of the title, the author and the cover record (index and length), and the screen size. </p>
+
+</div>
+</div>
 <a id="af6184259b0bb4952e5568fb60e19c0ac" name="af6184259b0bb4952e5568fb60e19c0ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af6184259b0bb4952e5568fb60e19c0ac">&#9670;&#160;</a></span>fromRGB565()</h2>
 
@@ -245,6 +308,52 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="a836ae7a67bc1473512e75a5f424d6849" name="a836ae7a67bc1473512e75a5f424d6849"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a836ae7a67bc1473512e75a5f424d6849">&#9670;&#160;</a></span>loadFromCache()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classtinymobi_1_1MobiCover.html">tinymobi::MobiCover</a>&lt; RGB_T, Doc &gt;::loadFromCache </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>key</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int32_t&#160;</td>
+          <td class="paramname"><em>height</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The cover from loadCached (false if it does not have it). </p>
+
+</div>
+</div>
 <a id="a50c35dea1d78a6d51a289b8ddcc91586" name="a50c35dea1d78a6d51a289b8ddcc91586"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a50c35dea1d78a6d51a289b8ddcc91586">&#9670;&#160;</a></span>onCoverBlock()</h2>
 
@@ -339,6 +448,40 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
+<a id="a933ea0bec50cb97d4bc93ec0839a7eb8" name="a933ea0bec50cb97d4bc93ec0839a7eb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a933ea0bec50cb97d4bc93ec0839a7eb8">&#9670;&#160;</a></span>loadCached</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;bool(const std::string&amp; key, tinygpu::Surface&lt;RGB_T&gt;&amp; cover)&gt; <a class="el" href="classtinymobi_1_1MobiCover.html">tinymobi::MobiCover</a>&lt; RGB_T, Doc &gt;::loadCached</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optional cache of the decoded cover (decoding a JPEG is slow on a microcontroller): loadCached fills the cover (the screen size, the image centred on black) and returns true if it had it; storeCached is called with a cover that was decoded. key identifies the book and the screen size (e.g. "1a2b3c4d_480x320", usable as a file name): a cover is only valid for its key. </p>
+
+</div>
+</div>
+<a id="a9869afefdf45d4c4958e224af305282d" name="a9869afefdf45d4c4958e224af305282d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9869afefdf45d4c4958e224af305282d">&#9670;&#160;</a></span>storeCached</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void(const std::string&amp; key, const tinygpu::Surface&lt;RGB_T&gt;&amp; cover)&gt; <a class="el" href="classtinymobi_1_1MobiCover.html">tinymobi::MobiCover</a>&lt; RGB_T, Doc &gt;::storeCached</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a436d13ee47a1efb045d010df4c5409a3" name="a436d13ee47a1efb045d010df4c5409a3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a436d13ee47a1efb045d010df4c5409a3">&#9670;&#160;</a></span>view</h2>
 

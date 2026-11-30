@@ -6,5 +6,6 @@ var searchData=
   ['recordlength_3',['recordLength',['../classtinymobi_1_1MobiDocument.html#a4308302d9c6f42d61f1955241991ad18',1,'tinymobi::MobiDocument']]],
   ['reset_4',['reset',['../classtinymobi_1_1MobiCover.html#a2c7b03e12d2826cd4a1a235d8fa0a4b5',1,'tinymobi::MobiCover']]],
   ['resolvelink_5',['resolveLink',['../classtinymobi_1_1MobiDocument.html#a3942942f18ef4423288d2a80f25b7edf',1,'tinymobi::MobiDocument']]],
-  ['rewind_6',['rewind',['../classtinymobi_1_1MobiDocument.html#ab5635f0eea3e4524e536299f81dd8a4b',1,'tinymobi::MobiDocument']]]
+  ['restorepages_6',['restorePages',['../classtinymobi_1_1MobiReaderApp.html#a7c3e85da24df3057e88408540a79ee36',1,'tinymobi::MobiReaderApp']]],
+  ['rewind_7',['rewind',['../classtinymobi_1_1MobiDocument.html#ab5635f0eea3e4524e536299f81dd8a4b',1,'tinymobi::MobiDocument']]]
 ];

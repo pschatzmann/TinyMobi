@@ -10,5 +10,6 @@ var searchData=
   ['recordsize_7',['recordsize',['../structtinymobi_1_1Info.html#a8467a02d126647f6ab79ca47ea7f665c',1,'tinymobi::Info::recordSize'],['../structtinymobi_1_1TextView.html#af59f2a03c7bcd430a0b2f301a5229427',1,'tinymobi::TextView::recordSize']]],
   ['reset_8',['reset',['../classtinymobi_1_1MobiCover.html#a2c7b03e12d2826cd4a1a235d8fa0a4b5',1,'tinymobi::MobiCover']]],
   ['resolvelink_9',['resolveLink',['../classtinymobi_1_1MobiDocument.html#a3942942f18ef4423288d2a80f25b7edf',1,'tinymobi::MobiDocument']]],
-  ['rewind_10',['rewind',['../classtinymobi_1_1MobiDocument.html#ab5635f0eea3e4524e536299f81dd8a4b',1,'tinymobi::MobiDocument']]]
+  ['restorepages_10',['restorePages',['../classtinymobi_1_1MobiReaderApp.html#a7c3e85da24df3057e88408540a79ee36',1,'tinymobi::MobiReaderApp']]],
+  ['rewind_11',['rewind',['../classtinymobi_1_1MobiDocument.html#ab5635f0eea3e4524e536299f81dd8a4b',1,'tinymobi::MobiDocument']]]
 ];
