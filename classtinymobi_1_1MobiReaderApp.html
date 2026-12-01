@@ -91,6 +91,9 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ab537ca03a106cf95f4340e0dfb4e33a4" id="r_ab537ca03a106cf95f4340e0dfb4e33a4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#ab537ca03a106cf95f4340e0dfb4e33a4">isFileDialogOpen</a> () const</td></tr>
+<tr class="memdesc:ab537ca03a106cf95f4340e0dfb4e33a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">True while the open dialog is shown.  <br /></td></tr>
+<tr class="separator:ab537ca03a106cf95f4340e0dfb4e33a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afe055c06ab2162c0a5b6f558168e493c" id="r_afe055c06ab2162c0a5b6f558168e493c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#afe055c06ab2162c0a5b6f558168e493c">MobiReaderApp</a> (tinygpu::LCDBoard &amp;board, Doc &amp;doc)</td></tr>
 <tr class="memdesc:afe055c06ab2162c0a5b6f558168e493c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the GUI on a board (e.g. DefaultBoard) for an open document, which must outlive the GUI. The cover is decoded in <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae641e2e3019b319b75478242aa536a79" title="Builds the GUI. If the document is open, its first page is shown; otherwise the open dialog is shown.">begin()</a>.  <br /></td></tr>
 <tr class="separator:afe055c06ab2162c0a5b6f558168e493c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -207,9 +210,18 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a5c89325b3ef10dcc9a1f49a33a31e766" id="r_a5c89325b3ef10dcc9a1f49a33a31e766"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a5c89325b3ef10dcc9a1f49a33a31e766">bookExtensions</a> = &quot;.mobi,.azw,.azw3,.prc&quot;</td></tr>
 <tr class="memdesc:a5c89325b3ef10dcc9a1f49a33a31e766"><td class="mdescLeft">&#160;</td><td class="mdescRight">The extensions of the books in the open dialog, e.g. ".mobi,.azw3".  <br /></td></tr>
 <tr class="separator:a5c89325b3ef10dcc9a1f49a33a31e766"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac0bcb6416216f6dfbca24f8220f75376" id="r_ac0bcb6416216f6dfbca24f8220f75376"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#ac0bcb6416216f6dfbca24f8220f75376">fileDialogTitle</a> = &quot;Open book&quot;</td></tr>
+<tr class="memdesc:ac0bcb6416216f6dfbca24f8220f75376"><td class="mdescLeft">&#160;</td><td class="mdescRight">The title of the open dialog.  <br /></td></tr>
+<tr class="separator:ac0bcb6416216f6dfbca24f8220f75376"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab694a38c3a5f495c492de0bec6d26b62" id="r_ab694a38c3a5f495c492de0bec6d26b62"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#ab694a38c3a5f495c492de0bec6d26b62">modalFileDialog</a> = false</td></tr>
+<tr class="memdesc:ab694a38c3a5f495c492de0bec6d26b62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows the open dialog modally over the whole screen (on a scrim), like the dialogs of a system, instead of below the title bar. It always has a Cancel: when no book is open, Cancel also closes the reader (onClose, if set; otherwise the empty reader with its menu is shown). Read in <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae641e2e3019b319b75478242aa536a79" title="Builds the GUI. If the document is open, its first page is shown; otherwise the open dialog is shown.">begin()</a>: changes after <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae641e2e3019b319b75478242aa536a79" title="Builds the GUI. If the document is open, its first page is shown; otherwise the open dialog is shown.">begin()</a> have no effect.  <br /></td></tr>
+<tr class="separator:ab694a38c3a5f495c492de0bec6d26b62"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a682dd0295d67661c07132bea5b722e94" id="r_a682dd0295d67661c07132bea5b722e94"><td class="memItemLeft" align="right" valign="top">std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a682dd0295d67661c07132bea5b722e94">onTapPage</a></td></tr>
-<tr class="memdesc:a682dd0295d67661c07132bea5b722e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the page text is tapped outside of links and images.  <br /></td></tr>
+<tr class="memdesc:a682dd0295d67661c07132bea5b722e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the page text is tapped outside of links and images. The first tap of a double tap is reported here as well.  <br /></td></tr>
 <tr class="separator:a682dd0295d67661c07132bea5b722e94"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa542cb088d3302d835b196cb22b422b1" id="r_aa542cb088d3302d835b196cb22b422b1"><td class="memItemLeft" align="right" valign="top">std::function&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#aa542cb088d3302d835b196cb22b422b1">onDoubleTapPage</a></td></tr>
+<tr class="memdesc:aa542cb088d3302d835b196cb22b422b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called when the page is double tapped outside of links and images, e.g. to switch an immersive mode. Unlike a single tap, it is not mixed up with a tap on a link: a double tap whose first tap followed a link is ignored.  <br /></td></tr>
+<tr class="separator:aa542cb088d3302d835b196cb22b422b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -245,7 +257,7 @@ class tinymobi::MobiReaderApp&lt; RGB_T, Doc &gt;</div><p>The book reader GUI fo
 <div class="line"><span class="stringliteral">  }</span></div>
 <div class="line"><span class="stringliteral">  void loop() { gui.update(); }</span></div>
 <div class="ttc" id="aclasstinymobi_1_1MobiDocument_html"><div class="ttname"><a href="classtinymobi_1_1MobiDocument.html">tinymobi::MobiDocument</a></div><div class="ttdoc">MOBI document parser and text stream.</div><div class="ttdef"><b>Definition</b> TinyMobi.h:373</div></div>
-<div class="ttc" id="aclasstinymobi_1_1MobiReaderApp_html"><div class="ttname"><a href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a></div><div class="ttdoc">The book reader GUI for TinyMaterialDesign: a full screen JPEG cover, then the book text one page at ...</div><div class="ttdef"><b>Definition</b> MobiReaderApp.h:74</div></div>
+<div class="ttc" id="aclasstinymobi_1_1MobiReaderApp_html"><div class="ttname"><a href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a></div><div class="ttdoc">The book reader GUI for TinyMaterialDesign: a full screen JPEG cover, then the book text one page at ...</div><div class="ttdef"><b>Definition</b> MobiReaderApp.h:75</div></div>
 <div class="ttc" id="aclasstinymobi_1_1StreamSource_html"><div class="ttname"><a href="classtinymobi_1_1StreamSource.html">tinymobi::StreamSource</a></div><div class="ttdoc">Source backed by any seekable file with size(), seek(pos) and read(buf, n), e.g. Arduino File (SD,...</div><div class="ttdef"><b>Definition</b> TinyMobi.h:342</div></div>
 </div><!-- fragment --><p>Limitations: the text pages are not scrolled. A single word that is taller than the text area is clipped. At most kMaxPages pages can be reached. Bookmarks are kept for the session only. Links that cannot be resolved are shown as plain text. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -576,6 +588,35 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 </div><div class="memdoc">
 
 <p>True if the screen uses the dark theme (the default). </p>
+
+</div>
+</div>
+<a id="ab537ca03a106cf95f4340e0dfb4e33a4" name="ab537ca03a106cf95f4340e0dfb4e33a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab537ca03a106cf95f4340e0dfb4e33a4">&#9670;&#160;</a></span>isFileDialogOpen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::isFileDialogOpen </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>True while the open dialog is shown. </p>
 
 </div>
 </div>
@@ -1247,6 +1288,24 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="ac0bcb6416216f6dfbca24f8220f75376" name="ac0bcb6416216f6dfbca24f8220f75376"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0bcb6416216f6dfbca24f8220f75376">&#9670;&#160;</a></span>fileDialogTitle</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::fileDialogTitle = &quot;Open book&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The title of the open dialog. </p>
+
+</div>
+</div>
 <a id="aaddf7588824c60bd475618fd5f4c98f9" name="aaddf7588824c60bd475618fd5f4c98f9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaddf7588824c60bd475618fd5f4c98f9">&#9670;&#160;</a></span>kMaxPages</h2>
 
@@ -1353,6 +1412,24 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="ab694a38c3a5f495c492de0bec6d26b62" name="ab694a38c3a5f495c492de0bec6d26b62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab694a38c3a5f495c492de0bec6d26b62">&#9670;&#160;</a></span>modalFileDialog</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::modalFileDialog = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Shows the open dialog modally over the whole screen (on a scrim), like the dialogs of a system, instead of below the title bar. It always has a Cancel: when no book is open, Cancel also closes the reader (onClose, if set; otherwise the empty reader with its menu is shown). Read in <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae641e2e3019b319b75478242aa536a79" title="Builds the GUI. If the document is open, its first page is shown; otherwise the open dialog is shown.">begin()</a>: changes after <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae641e2e3019b319b75478242aa536a79" title="Builds the GUI. If the document is open, its first page is shown; otherwise the open dialog is shown.">begin()</a> have no effect. </p>
+
+</div>
+</div>
 <a id="a47fde4ea12559ccf2c905656bc963536" name="a47fde4ea12559ccf2c905656bc963536"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a47fde4ea12559ccf2c905656bc963536">&#9670;&#160;</a></span>onClose</h2>
 
@@ -1371,6 +1448,24 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="aa542cb088d3302d835b196cb22b422b1" name="aa542cb088d3302d835b196cb22b422b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa542cb088d3302d835b196cb22b422b1">&#9670;&#160;</a></span>onDoubleTapPage</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void()&gt; <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::onDoubleTapPage</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Called when the page is double tapped outside of links and images, e.g. to switch an immersive mode. Unlike a single tap, it is not mixed up with a tap on a link: a double tap whose first tap followed a link is ignored. </p>
+
+</div>
+</div>
 <a id="a682dd0295d67661c07132bea5b722e94" name="a682dd0295d67661c07132bea5b722e94"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a682dd0295d67661c07132bea5b722e94">&#9670;&#160;</a></span>onTapPage</h2>
 
@@ -1385,7 +1480,7 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
       </table>
 </div><div class="memdoc">
 
-<p>Called when the page text is tapped outside of links and images. </p>
+<p>Called when the page text is tapped outside of links and images. The first tap of a double tap is reported here as well. </p>
 
 </div>
 </div>

@@ -111,7 +111,7 @@ Reader GUI (optional)</h2>
 <p>Built on TinyMaterialDesign and TinyFonts, see <code><a class="el" href="MobiReaderApp_8h.html" title="A page-by-page book reader GUI for TinyMaterialDesign.">src/TinyMobi/MobiReaderApp.h</a></code>.</p>
 <ul>
 <li>Page-by-page reading with swipe navigation (also from the page margins).</li>
-<li>Tappable links: the table of contents is part of the text. Other taps on the page call <code>onTapPage</code>, e.g. to toggle an immersive mode.</li>
+<li>Tappable links, shown in blue: the table of contents is part of the text. Other taps on the page call <code>onTapPage</code>. A double tap calls <code>onDoubleTapPage</code>, e.g. to toggle an immersive mode without getting confused with a tap on a link.</li>
 <li>Headings, images in the text (JPEG, PNG and GIF, tap to view full screen), a title bar with the page number, and the JPEG cover on the first page.</li>
 <li>The title bar can be hidden (<code>setTitleBarVisible()</code>) and given its own colors (<code>setTitleBarColors()</code>). The open dialog and the bookmarks can use their own fonts (<code>setDialogTypography()</code>).</li>
 <li>Optional cover cache (<code>loadCachedCover</code> / <code>storeCachedCover</code>), because decoding a JPEG is slow on a microcontroller. The callbacks get a key per book and screen size that can be used as a file name.</li>
