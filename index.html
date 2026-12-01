@@ -116,6 +116,7 @@ Reader GUI (optional)</h2>
 <li>The title bar can be hidden (<code>setTitleBarVisible()</code>) and given its own colors (<code>setTitleBarColors()</code>). The open dialog and the bookmarks can use their own fonts (<code>setDialogTypography()</code>).</li>
 <li>Optional cover cache (<code>loadCachedCover</code> / <code>storeCachedCover</code>), because decoding a JPEG is slow on a microcontroller. The callbacks get a key per book and screen size that can be used as a file name.</li>
 <li>Different screen sizes: <code>pageStarts()</code> / <code>pageIndex()</code> and <code>restorePages()</code> move the reading position to a reader of another size. Pages are fitted again when they are shown.</li>
+<li>Bookmarks and the way back from a link keep their page numbers. A book opens again at its last page: remembered by the reader, or stored by the sketch with <code>loadPosition</code> / <code>storePosition</code> (<code>ReadingPosition::toBytes()</code>, e.g. a file per book).</li>
 <li>A system menu with a settings screen: dark mode, navigation buttons, page number.</li>
 </ul>
 <p>Limitations (DRM, images are not decoded, and others) are listed in <a href="https://github.com/pschatzmann/TinyMobi/wiki/Limitations">Limitations</a>.</p>

@@ -12,6 +12,7 @@ var searchData=
   ['loadcached_9',['loadCached',['../classtinymobi_1_1MobiCover.html#a933ea0bec50cb97d4bc93ec0839a7eb8',1,'tinymobi::MobiCover']]],
   ['loadcachedcover_10',['loadCachedCover',['../classtinymobi_1_1MobiReaderApp.html#acc2be80714752482f50e42bbbe4d5f7f',1,'tinymobi::MobiReaderApp']]],
   ['loadfromcache_11',['loadFromCache',['../classtinymobi_1_1MobiCover.html#a836ae7a67bc1473512e75a5f424d6849',1,'tinymobi::MobiCover']]],
-  ['lookupentity_12',['lookupEntity',['../namespacetinymobi_1_1detail.html#ac258b9a003ca8253a645e2cfc9de771e',1,'tinymobi::detail']]],
-  ['lowerascii_13',['lowerAscii',['../namespacetinymobi_1_1detail.html#ab176157c1e7b8b52aff70a3fa91a1f5b',1,'tinymobi::detail']]]
+  ['loadposition_12',['loadPosition',['../classtinymobi_1_1MobiReaderApp.html#adcdfdbe5866847bc136466ce29148108',1,'tinymobi::MobiReaderApp']]],
+  ['lookupentity_13',['lookupEntity',['../namespacetinymobi_1_1detail.html#ac258b9a003ca8253a645e2cfc9de771e',1,'tinymobi::detail']]],
+  ['lowerascii_14',['lowerAscii',['../namespacetinymobi_1_1detail.html#ab176157c1e7b8b52aff70a3fa91a1f5b',1,'tinymobi::detail']]]
 ];

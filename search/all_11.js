@@ -13,12 +13,15 @@ var searchData=
   ['settitlebarcolors_10',['setTitleBarColors',['../classtinymobi_1_1MobiReaderApp.html#ae07e2f98a1f82e506e2a0986ecfa608b',1,'tinymobi::MobiReaderApp']]],
   ['settitlebarvisible_11',['setTitleBarVisible',['../classtinymobi_1_1MobiReaderApp.html#ab35bb80b92cc29655716ee6d166fafca',1,'tinymobi::MobiReaderApp']]],
   ['showcover_12',['showCover',['../classtinymobi_1_1MobiReaderApp.html#a3e41ddbe906fcb7fafe6eb7076c5627a',1,'tinymobi::MobiReaderApp']]],
-  ['showsettings_13',['showSettings',['../classtinymobi_1_1MobiReaderApp.html#aa7b9c943ae61e15191e4b01e0e25789c',1,'tinymobi::MobiReaderApp']]],
-  ['size_14',['size',['../classtinymobi_1_1MemorySource.html#a52c7d3cdbd43cf32323a886053b5c65d',1,'tinymobi::MemorySource::size()'],['../classtinymobi_1_1StreamSource.html#a6dcc8a6029d7f78f393ea64c3b75c6c5',1,'tinymobi::StreamSource::size()']]],
-  ['small_20footprint_15',['Small footprint',['../index.html#autotoc_md3',1,'']]],
-  ['start_16',['start',['../structtinymobi_1_1TocEntry.html#a7717ecd087f797661663404d9fa7633a',1,'tinymobi::TocEntry']]],
-  ['storecached_17',['storeCached',['../classtinymobi_1_1MobiCover.html#a9869afefdf45d4c4958e224af305282d',1,'tinymobi::MobiCover']]],
-  ['storecachedcover_18',['storeCachedCover',['../classtinymobi_1_1MobiReaderApp.html#a8e9238634619a075e5d5f295af84ef37',1,'tinymobi::MobiReaderApp']]],
-  ['streamsource_19',['streamsource',['../classtinymobi_1_1StreamSource.html',1,'tinymobi::StreamSource&lt; File &gt;'],['../classtinymobi_1_1StreamSource.html#af0abb2683b71fd582309ca346ef22dd8',1,'tinymobi::StreamSource::StreamSource()']]],
-  ['structure_20',['Book structure',['../index.html#autotoc_md5',1,'']]]
+  ['showposition_13',['showPosition',['../classtinymobi_1_1MobiReaderApp.html#a3c289b2eaa1ef11bc28d6963cf0c4246',1,'tinymobi::MobiReaderApp']]],
+  ['showsettings_14',['showSettings',['../classtinymobi_1_1MobiReaderApp.html#aa7b9c943ae61e15191e4b01e0e25789c',1,'tinymobi::MobiReaderApp']]],
+  ['size_15',['size',['../classtinymobi_1_1MemorySource.html#a52c7d3cdbd43cf32323a886053b5c65d',1,'tinymobi::MemorySource::size()'],['../classtinymobi_1_1StreamSource.html#a6dcc8a6029d7f78f393ea64c3b75c6c5',1,'tinymobi::StreamSource::size()']]],
+  ['small_20footprint_16',['Small footprint',['../index.html#autotoc_md3',1,'']]],
+  ['start_17',['start',['../structtinymobi_1_1TocEntry.html#a7717ecd087f797661663404d9fa7633a',1,'tinymobi::TocEntry']]],
+  ['starts_18',['starts',['../structtinymobi_1_1ReadingPosition.html#a481f56ee64662c8e6445a3563b33c820',1,'tinymobi::ReadingPosition']]],
+  ['storecached_19',['storeCached',['../classtinymobi_1_1MobiCover.html#a9869afefdf45d4c4958e224af305282d',1,'tinymobi::MobiCover']]],
+  ['storecachedcover_20',['storeCachedCover',['../classtinymobi_1_1MobiReaderApp.html#a8e9238634619a075e5d5f295af84ef37',1,'tinymobi::MobiReaderApp']]],
+  ['storeposition_21',['storePosition',['../classtinymobi_1_1MobiReaderApp.html#a2909ee8bbcfc9dad5add3df0acf20279',1,'tinymobi::MobiReaderApp']]],
+  ['streamsource_22',['streamsource',['../classtinymobi_1_1StreamSource.html',1,'tinymobi::StreamSource&lt; File &gt;'],['../classtinymobi_1_1StreamSource.html#af0abb2683b71fd582309ca346ef22dd8',1,'tinymobi::StreamSource::StreamSource()']]],
+  ['structure_23',['Book structure',['../index.html#autotoc_md5',1,'']]]
 ];

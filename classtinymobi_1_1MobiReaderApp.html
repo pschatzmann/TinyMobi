@@ -119,8 +119,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae6ea45ecd8f9724c887b83c96b0e1dcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows the previous page, if there is one.  <br /></td></tr>
 <tr class="separator:ae6ea45ecd8f9724c887b83c96b0e1dcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad0d16907a5edad154a081566ae955d2d" id="r_ad0d16907a5edad154a081566ae955d2d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#ad0d16907a5edad154a081566ae955d2d">goTo</a> (<a class="el" href="classtinymobi_1_1Position.html">Position</a> p)</td></tr>
-<tr class="memdesc:ad0d16907a5edad154a081566ae955d2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a new page sequence at position p (e.g. a table of contents entry).  <br /></td></tr>
+<tr class="memdesc:ad0d16907a5edad154a081566ae955d2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a new page sequence at position p (e.g. a table of contents entry). Its pages are numbered from 1 (the number of a position in the book is only known when the pages before it were turned).  <br /></td></tr>
 <tr class="separator:ad0d16907a5edad154a081566ae955d2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acfb5787b647fc6993f63a29bf9cc954d" id="r_acfb5787b647fc6993f63a29bf9cc954d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#acfb5787b647fc6993f63a29bf9cc954d">readingPosition</a> (size_t maxStarts=kPositionStarts) const</td></tr>
+<tr class="memdesc:acfb5787b647fc6993f63a29bf9cc954d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The shown page with the pages before it (at most maxStarts) and its page number, e.g. to show it again with <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a3c289b2eaa1ef11bc28d6963cf0c4246" title="Shows a position of readingPosition() (of the open book), with its page number. Pages made for anothe...">showPosition()</a>.  <br /></td></tr>
+<tr class="separator:acfb5787b647fc6993f63a29bf9cc954d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3c289b2eaa1ef11bc28d6963cf0c4246" id="r_a3c289b2eaa1ef11bc28d6963cf0c4246"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a3c289b2eaa1ef11bc28d6963cf0c4246">showPosition</a> (const <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a> &amp;pos)</td></tr>
+<tr class="memdesc:a3c289b2eaa1ef11bc28d6963cf0c4246"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows a position of <a class="el" href="classtinymobi_1_1MobiReaderApp.html#acfb5787b647fc6993f63a29bf9cc954d" title="The shown page with the pages before it (at most maxStarts) and its page number, e....">readingPosition()</a> (of the open book), with its page number. Pages made for another size are fitted again.  <br /></td></tr>
+<tr class="separator:a3c289b2eaa1ef11bc28d6963cf0c4246"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc6bf9dde3c8a8218eb88fdbd16e5ecd" id="r_abc6bf9dde3c8a8218eb88fdbd16e5ecd"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#abc6bf9dde3c8a8218eb88fdbd16e5ecd">positionKey</a> () const</td></tr>
+<tr class="memdesc:abc6bf9dde3c8a8218eb88fdbd16e5ecd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key of the open book for loadPosition and storePosition.  <br /></td></tr>
+<tr class="separator:abc6bf9dde3c8a8218eb88fdbd16e5ecd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a48d59d3a14da73c351cb85094a4bba8e" id="r_a48d59d3a14da73c351cb85094a4bba8e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a48d59d3a14da73c351cb85094a4bba8e">hasNext</a> () const</td></tr>
 <tr class="memdesc:a48d59d3a14da73c351cb85094a4bba8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if there is a page after the shown one.  <br /></td></tr>
 <tr class="separator:a48d59d3a14da73c351cb85094a4bba8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -163,15 +172,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a515e9796878d001d02c4633d781fea18" id="r_a515e9796878d001d02c4633d781fea18"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a515e9796878d001d02c4633d781fea18">isTitleBarVisible</a> () const</td></tr>
 <tr class="separator:a515e9796878d001d02c4633d781fea18"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a73e4b7cb10e6d034b41cb9fa30ee1f9c" id="r_a73e4b7cb10e6d034b41cb9fa30ee1f9c"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="classtinymobi_1_1Position.html">Position</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c">pageStarts</a> () const</td></tr>
-<tr class="memdesc:a73e4b7cb10e6d034b41cb9fa30ee1f9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reader for another screen size (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7c3e85da24df3057e88408540a79ee36" title="Shows page index of the page starts (from pageStarts() of a reader of the same book)....">restorePages()</a>).  <br /></td></tr>
+<tr class="memdesc:a73e4b7cb10e6d034b41cb9fa30ee1f9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reader for another screen size (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7da968573d1d7fc1d4fcc94fcfa91897" title="Shows page index of the page starts (from pageStarts() of a reader of the same book)....">restorePages()</a>).  <br /></td></tr>
 <tr class="separator:a73e4b7cb10e6d034b41cb9fa30ee1f9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9c68cee767af08263d274cc05f47fde7" id="r_a9c68cee767af08263d274cc05f47fde7"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a9c68cee767af08263d274cc05f47fde7">pageIndex</a> () const</td></tr>
 <tr class="separator:a9c68cee767af08263d274cc05f47fde7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c8bf4021314c02a250884be20739272" id="r_a0c8bf4021314c02a250884be20739272"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a0c8bf4021314c02a250884be20739272">firstPageNumber</a> () const</td></tr>
+<tr class="memdesc:a0c8bf4021314c02a250884be20739272"><td class="mdescLeft">&#160;</td><td class="mdescRight">The page number of <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a>[0].  <br /></td></tr>
+<tr class="separator:a0c8bf4021314c02a250884be20739272"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a65e330a6320791dd1174d7b0c83504e2" id="r_a65e330a6320791dd1174d7b0c83504e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a65e330a6320791dd1174d7b0c83504e2">isCoverShown</a> () const</td></tr>
 <tr class="separator:a65e330a6320791dd1174d7b0c83504e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7c3e85da24df3057e88408540a79ee36" id="r_a7c3e85da24df3057e88408540a79ee36"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7c3e85da24df3057e88408540a79ee36">restorePages</a> (const std::vector&lt; <a class="el" href="classtinymobi_1_1Position.html">Position</a> &gt; &amp;starts, uint32_t index, bool cover)</td></tr>
-<tr class="memdesc:a7c3e85da24df3057e88408540a79ee36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows page index of the page starts (from <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a> of a reader of the same book). Pages that were made for another size are fitted again when they are shown: nothing is left out or repeated.  <br /></td></tr>
-<tr class="separator:a7c3e85da24df3057e88408540a79ee36"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7da968573d1d7fc1d4fcc94fcfa91897" id="r_a7da968573d1d7fc1d4fcc94fcfa91897"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7da968573d1d7fc1d4fcc94fcfa91897">restorePages</a> (const std::vector&lt; <a class="el" href="classtinymobi_1_1Position.html">Position</a> &gt; &amp;starts, uint32_t index, bool cover, uint32_t firstNumber=1)</td></tr>
+<tr class="memdesc:a7da968573d1d7fc1d4fcc94fcfa91897"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows page index of the page starts (from <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a> of a reader of the same book). Pages that were made for another size are fitted again when they are shown: nothing is left out or repeated. firstNumber is the page number of starts[0] (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a0c8bf4021314c02a250884be20739272" title="The page number of pageStarts()[0].">firstPageNumber()</a>).  <br /></td></tr>
+<tr class="separator:a7da968573d1d7fc1d4fcc94fcfa91897"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a153df87e7c5401e53105236af4b9d5b4" id="r_a153df87e7c5401e53105236af4b9d5b4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a153df87e7c5401e53105236af4b9d5b4">isPageNumberVisible</a> () const</td></tr>
 <tr class="memdesc:a153df87e7c5401e53105236af4b9d5b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if the page number is shown in the title bar (the default).  <br /></td></tr>
 <tr class="separator:a153df87e7c5401e53105236af4b9d5b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -204,6 +216,11 @@ Public Attributes</h2></td></tr>
 <tr class="separator:acc2be80714752482f50e42bbbe4d5f7f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e9238634619a075e5d5f295af84ef37" id="r_a8e9238634619a075e5d5f295af84ef37"><td class="memItemLeft" align="right" valign="top">std::function&lt; void(const std::string &amp;key, const tinygpu::Surface&lt; RGB_T &gt; &amp;cover)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a8e9238634619a075e5d5f295af84ef37">storeCachedCover</a></td></tr>
 <tr class="separator:a8e9238634619a075e5d5f295af84ef37"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adcdfdbe5866847bc136466ce29148108" id="r_adcdfdbe5866847bc136466ce29148108"><td class="memItemLeft" align="right" valign="top">std::function&lt; bool(const std::string &amp;key, <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a> &amp;pos)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#adcdfdbe5866847bc136466ce29148108">loadPosition</a></td></tr>
+<tr class="memdesc:adcdfdbe5866847bc136466ce29148108"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional storage of the last reading position of each book (e.g. a file per key with pos.toBytes()), so a book opens at its last page also after a restart. key identifies the book. Without it, the reader remembers the last page of the recently opened books while it exists. storePosition is called when the shown page changes.  <br /></td></tr>
+<tr class="separator:adcdfdbe5866847bc136466ce29148108"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2909ee8bbcfc9dad5add3df0acf20279" id="r_a2909ee8bbcfc9dad5add3df0acf20279"><td class="memItemLeft" align="right" valign="top">std::function&lt; void(const std::string &amp;key, const <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a> &amp;pos)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a2909ee8bbcfc9dad5add3df0acf20279">storePosition</a></td></tr>
+<tr class="separator:a2909ee8bbcfc9dad5add3df0acf20279"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5c944266f2de3c7b92fc92024faa6b26" id="r_a5c944266f2de3c7b92fc92024faa6b26"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtinymobi_1_1MobiReaderApp.html#a5c944266f2de3c7b92fc92024faa6b26">libraryDir</a> = &quot;/&quot;</td></tr>
 <tr class="memdesc:a5c944266f2de3c7b92fc92024faa6b26"><td class="mdescLeft">&#160;</td><td class="mdescRight">The folder the open dialog starts in.  <br /></td></tr>
 <tr class="separator:a5c944266f2de3c7b92fc92024faa6b26"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -241,7 +258,7 @@ class tinymobi::MobiReaderApp&lt; RGB_T, Doc &gt;</div><p>The book reader GUI fo
 <li>System menu: "Go to start", "Bookmarks" (add the shown page, jump to saved bookmarks), "Settings", "About" (author, publisher and language) and, if onClose is set, "Close". The table of contents is part of the text: its links jump to the chapters (see <a class="el" href="namespacetinymobi.html#a66430432639a8de303ef8eb59cf10a7aaa42c5716494d5fe896048b3fb603a451">TextMode::PlainLinks</a>).</li>
 <li>Settings: dark mode (on by default) and navigation buttons (off by default).</li>
 </ul>
-<p>The page text is read from the document with read() in plain text mode and cut so that it fits the text area. Each page start is remembered, so <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae6ea45ecd8f9724c887b83c96b0e1dcf" title="Shows the previous page, if there is one.">previous()</a> works after <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a0ca5a3e090da92a6788d7c73d7c9a592" title="Shows the next page, if there is one.">next()</a>. <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ad0d16907a5edad154a081566ae955d2d" title="Starts a new page sequence at position p (e.g. a table of contents entry).">goTo()</a> starts a new page sequence, e.g. at a table of contents entry.</p>
+<p>The page text is read from the document with read() in plain text mode and cut so that it fits the text area. Each page start is remembered, so <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ae6ea45ecd8f9724c887b83c96b0e1dcf" title="Shows the previous page, if there is one.">previous()</a> works after <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a0ca5a3e090da92a6788d7c73d7c9a592" title="Shows the next page, if there is one.">next()</a>. <a class="el" href="classtinymobi_1_1MobiReaderApp.html#ad0d16907a5edad154a081566ae955d2d" title="Starts a new page sequence at position p (e.g. a table of contents entry). Its pages are numbered fro...">goTo()</a> starts a new page sequence, e.g. at a table of contents entry.</p>
 <p>Usage: </p><div class="fragment"><div class="line">  <a class="code hl_class" href="classtinymobi_1_1MobiDocument.html">FileMobi&lt;File&gt;</a> doc{<a class="code hl_class" href="classtinymobi_1_1StreamSource.html">StreamSource&lt;File&gt;</a>(file)};</div>
 <div class="line">  <a class="code hl_class" href="classtinymobi_1_1MobiReaderApp.html">MobiReaderApp&lt;RGB565, FileMobi&lt;File&gt;</a>&gt; gui(DefaultBoard, doc);</div>
 <div class="line"> </div>
@@ -257,7 +274,7 @@ class tinymobi::MobiReaderApp&lt; RGB_T, Doc &gt;</div><p>The book reader GUI fo
 <div class="line"><span class="stringliteral">  }</span></div>
 <div class="line"><span class="stringliteral">  void loop() { gui.update(); }</span></div>
 <div class="ttc" id="aclasstinymobi_1_1MobiDocument_html"><div class="ttname"><a href="classtinymobi_1_1MobiDocument.html">tinymobi::MobiDocument</a></div><div class="ttdoc">MOBI document parser and text stream.</div><div class="ttdef"><b>Definition</b> TinyMobi.h:373</div></div>
-<div class="ttc" id="aclasstinymobi_1_1MobiReaderApp_html"><div class="ttname"><a href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a></div><div class="ttdoc">The book reader GUI for TinyMaterialDesign: a full screen JPEG cover, then the book text one page at ...</div><div class="ttdef"><b>Definition</b> MobiReaderApp.h:75</div></div>
+<div class="ttc" id="aclasstinymobi_1_1MobiReaderApp_html"><div class="ttname"><a href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a></div><div class="ttdoc">The book reader GUI for TinyMaterialDesign: a full screen JPEG cover, then the book text one page at ...</div><div class="ttdef"><b>Definition</b> MobiReaderApp.h:143</div></div>
 <div class="ttc" id="aclasstinymobi_1_1StreamSource_html"><div class="ttname"><a href="classtinymobi_1_1StreamSource.html">tinymobi::StreamSource</a></div><div class="ttdoc">Source backed by any seekable file with size(), seek(pos) and read(buf, n), e.g. Arduino File (SD,...</div><div class="ttdef"><b>Definition</b> TinyMobi.h:342</div></div>
 </div><!-- fragment --><p>Limitations: the text pages are not scrolled. A single word that is taller than the text area is clipped. At most kMaxPages pages can be reached. Bookmarks are kept for the session only. Links that cannot be resolved are shown as plain text. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -418,6 +435,35 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="a0c8bf4021314c02a250884be20739272" name="a0c8bf4021314c02a250884be20739272"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c8bf4021314c02a250884be20739272">&#9670;&#160;</a></span>firstPageNumber()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::firstPageNumber </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The page number of <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a>[0]. </p>
+
+</div>
+</div>
 <a id="ad0d16907a5edad154a081566ae955d2d" name="ad0d16907a5edad154a081566ae955d2d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad0d16907a5edad154a081566ae955d2d">&#9670;&#160;</a></span>goTo()</h2>
 
@@ -444,7 +490,7 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 </table>
 </div><div class="memdoc">
 
-<p>Starts a new page sequence at position p (e.g. a table of contents entry). </p>
+<p>Starts a new page sequence at position p (e.g. a table of contents entry). Its pages are numbered from 1 (the number of a position in the book is only known when the pages before it were turned). </p>
 
 </div>
 </div>
@@ -844,7 +890,7 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 </table>
 </div><div class="memdoc">
 
-<p>The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reader for another screen size (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7c3e85da24df3057e88408540a79ee36" title="Shows page index of the page starts (from pageStarts() of a reader of the same book)....">restorePages()</a>). </p>
+<p>The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reader for another screen size (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a7da968573d1d7fc1d4fcc94fcfa91897" title="Shows page index of the page starts (from pageStarts() of a reader of the same book)....">restorePages()</a>). </p>
 
 </div>
 </div>
@@ -877,6 +923,35 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="abc6bf9dde3c8a8218eb88fdbd16e5ecd" name="abc6bf9dde3c8a8218eb88fdbd16e5ecd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc6bf9dde3c8a8218eb88fdbd16e5ecd">&#9670;&#160;</a></span>positionKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string &amp; <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::positionKey </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The key of the open book for loadPosition and storePosition. </p>
+
+</div>
+</div>
 <a id="ae6ea45ecd8f9724c887b83c96b0e1dcf" name="ae6ea45ecd8f9724c887b83c96b0e1dcf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae6ea45ecd8f9724c887b83c96b0e1dcf">&#9670;&#160;</a></span>previous()</h2>
 
@@ -906,8 +981,38 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
-<a id="a7c3e85da24df3057e88408540a79ee36" name="a7c3e85da24df3057e88408540a79ee36"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c3e85da24df3057e88408540a79ee36">&#9670;&#160;</a></span>restorePages()</h2>
+<a id="acfb5787b647fc6993f63a29bf9cc954d" name="acfb5787b647fc6993f63a29bf9cc954d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfb5787b647fc6993f63a29bf9cc954d">&#9670;&#160;</a></span>readingPosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a> <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::readingPosition </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>maxStarts</em> = <code>kPositionStarts</code></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The shown page with the pages before it (at most maxStarts) and its page number, e.g. to show it again with <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a3c289b2eaa1ef11bc28d6963cf0c4246" title="Shows a position of readingPosition() (of the open book), with its page number. Pages made for anothe...">showPosition()</a>. </p>
+
+</div>
+</div>
+<a id="a7da968573d1d7fc1d4fcc94fcfa91897" name="a7da968573d1d7fc1d4fcc94fcfa91897"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7da968573d1d7fc1d4fcc94fcfa91897">&#9670;&#160;</a></span>restorePages()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -933,7 +1038,13 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>cover</em>&#160;</td>
+          <td class="paramname"><em>cover</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t&#160;</td>
+          <td class="paramname"><em>firstNumber</em> = <code>1</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -948,7 +1059,7 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 </table>
 </div><div class="memdoc">
 
-<p>Shows page index of the page starts (from <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a> of a reader of the same book). Pages that were made for another size are fitted again when they are shown: nothing is left out or repeated. </p>
+<p>Shows page index of the page starts (from <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a73e4b7cb10e6d034b41cb9fa30ee1f9c" title="The starts of the pages known so far and the index of the shown one, e.g. to give them to a new reade...">pageStarts()</a> of a reader of the same book). Pages that were made for another size are fitted again when they are shown: nothing is left out or repeated. firstNumber is the page number of starts[0] (see <a class="el" href="classtinymobi_1_1MobiReaderApp.html#a0c8bf4021314c02a250884be20739272" title="The page number of pageStarts()[0].">firstPageNumber()</a>). </p>
 
 </div>
 </div>
@@ -1211,6 +1322,36 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="a3c289b2eaa1ef11bc28d6963cf0c4246" name="a3c289b2eaa1ef11bc28d6963cf0c4246"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c289b2eaa1ef11bc28d6963cf0c4246">&#9670;&#160;</a></span>showPosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::showPosition </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a> &amp;&#160;</td>
+          <td class="paramname"><em>pos</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shows a position of <a class="el" href="classtinymobi_1_1MobiReaderApp.html#acfb5787b647fc6993f63a29bf9cc954d" title="The shown page with the pages before it (at most maxStarts) and its page number, e....">readingPosition()</a> (of the open book), with its page number. Pages made for another size are fitted again. </p>
+
+</div>
+</div>
 <a id="aa7b9c943ae61e15191e4b01e0e25789c" name="aa7b9c943ae61e15191e4b01e0e25789c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa7b9c943ae61e15191e4b01e0e25789c">&#9670;&#160;</a></span>showSettings()</h2>
 
@@ -1412,6 +1553,24 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
 
 </div>
 </div>
+<a id="adcdfdbe5866847bc136466ce29148108" name="adcdfdbe5866847bc136466ce29148108"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adcdfdbe5866847bc136466ce29148108">&#9670;&#160;</a></span>loadPosition</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;bool(const std::string&amp; key, <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a>&amp; pos)&gt; <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::loadPosition</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optional storage of the last reading position of each book (e.g. a file per key with pos.toBytes()), so a book opens at its last page also after a restart. key identifies the book. Without it, the reader remembers the last page of the recently opened books while it exists. storePosition is called when the shown page changes. </p>
+
+</div>
+</div>
 <a id="ab694a38c3a5f495c492de0bec6d26b62" name="ab694a38c3a5f495c492de0bec6d26b62"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab694a38c3a5f495c492de0bec6d26b62">&#9670;&#160;</a></span>modalFileDialog</h2>
 
@@ -1512,6 +1671,22 @@ template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&g
       <table class="memname">
         <tr>
           <td class="memname">std::function&lt;void(const std::string&amp; key, const tinygpu::Surface&lt;RGB_T&gt;&amp; cover)&gt; <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::storeCachedCover</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2909ee8bbcfc9dad5add3df0acf20279" name="a2909ee8bbcfc9dad5add3df0acf20279"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2909ee8bbcfc9dad5add3df0acf20279">&#9670;&#160;</a></span>storePosition</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename RGB_T  = TINYMD_DEFAULT_RGB_T, typename Doc  = MemoryMobi&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt;void(const std::string&amp; key, const <a class="el" href="structtinymobi_1_1ReadingPosition.html">ReadingPosition</a>&amp; pos)&gt; <a class="el" href="classtinymobi_1_1MobiReaderApp.html">tinymobi::MobiReaderApp</a>&lt; RGB_T, Doc &gt;::storePosition</td>
         </tr>
       </table>
 </div><div class="memdoc">
