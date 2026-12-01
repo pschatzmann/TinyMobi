@@ -65,6 +65,9 @@ Built on TinyMaterialDesign and TinyFonts, see `src/TinyMobi/MobiReaderApp.h`.
 - Different screen sizes: `pageStarts()` / `pageIndex()` and `restorePages()` move
   the reading position to a reader of another size. Pages are fitted again when
   they are shown.
+- Bookmarks and the way back from a link keep their page numbers. A book opens
+  again at its last page: remembered by the reader, or stored by the sketch with
+  `loadPosition` / `storePosition` (`ReadingPosition::toBytes()`, e.g. a file per book).
 - A system menu with a settings screen: dark mode, navigation buttons, page number.
 
 Limitations (DRM, images are not decoded, and others) are listed in

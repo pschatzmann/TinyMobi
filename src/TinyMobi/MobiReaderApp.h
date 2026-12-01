@@ -9,9 +9,13 @@
 #include <stdio.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "TinyFonts/Fonts/Lato10.h"
@@ -25,6 +29,70 @@
 #include "TinyMobi/MobiReaderImage.h"
 
 namespace tinymobi {
+
+/**
+ * @brief A reading position of MobiReaderApp: the starts of the pages up to the
+ * shown one (the last is its start), the page number of the first of them and
+ * whether the cover is shown. Used for the bookmarks, for going back from a
+ * link and for the last page of a book; toBytes() and fromBytes() store it
+ * (e.g. in a file).
+ */
+struct ReadingPosition {
+  std::vector<Position> starts;
+  uint32_t firstNumber = 1;  ///< the page number of starts[0]
+  bool cover = false;
+
+  /// \brief True if it has a page.
+  bool valid() const { return !starts.empty() && firstNumber >= 1; }
+  /// \brief The number of the page (the last start).
+  uint32_t pageNumber() const { return firstNumber + static_cast<uint32_t>(starts.size()) - 1; }
+
+  /// \brief The position as bytes (little endian), see fromBytes().
+  std::vector<uint8_t> toBytes() const {
+    std::vector<uint8_t> out;
+    out.reserve(16 + 8 * starts.size());
+    auto put = [&out](uint32_t v) {
+      for (int i = 0; i < 4; ++i) out.push_back(static_cast<uint8_t>(v >> (8 * i)));
+    };
+    put(kMagic);
+    put(firstNumber);
+    put(cover ? 1u : 0u);
+    put(static_cast<uint32_t>(starts.size()));
+    for (const Position& p : starts) {
+      put(p.section);
+      put(p.offset);
+    }
+    return out;
+  }
+
+  /// \brief Reads a position written by toBytes(). Returns false (and leaves
+  /// the position unchanged) if the data is not one.
+  bool fromBytes(const uint8_t* data, size_t size) {
+    size_t at = 0;
+    auto get = [&](uint32_t& v) {
+      if (at + 4 > size) return false;
+      v = static_cast<uint32_t>(data[at]) | static_cast<uint32_t>(data[at + 1]) << 8 |
+          static_cast<uint32_t>(data[at + 2]) << 16 | static_cast<uint32_t>(data[at + 3]) << 24;
+      at += 4;
+      return true;
+    };
+    uint32_t magic = 0, first = 0, flags = 0, count = 0;
+    if (data == nullptr || !get(magic) || magic != kMagic || !get(first) || !get(flags) || !get(count)) return false;
+    if (first == 0 || count == 0 || count > kMaxStarts || size != at + 8 * static_cast<size_t>(count)) return false;
+    std::vector<Position> read(count);
+    for (Position& p : read) {
+      get(p.section);
+      get(p.offset);
+    }
+    starts = std::move(read);
+    firstNumber = first;
+    cover = (flags & 1u) != 0;
+    return true;
+  }
+
+  static constexpr uint32_t kMagic = 0x31505254;  // "TRP1"
+  static constexpr uint32_t kMaxStarts = 4096;    // see MobiReaderApp::kMaxPages
+};
 
 /**
  * @brief The book reader GUI for TinyMaterialDesign: a full screen JPEG cover,
@@ -96,6 +164,14 @@ class MobiReaderApp {
   std::function<bool(const std::string& key, tinygpu::Surface<RGB_T>& cover)> loadCachedCover;
   std::function<void(const std::string& key, const tinygpu::Surface<RGB_T>& cover)> storeCachedCover;
 
+  /// \brief Optional storage of the last reading position of each book (e.g. a
+  /// file per key with pos.toBytes()), so a book opens at its last page also
+  /// after a restart. key identifies the book. Without it, the reader remembers
+  /// the last page of the recently opened books while it exists.
+  /// storePosition is called when the shown page changes.
+  std::function<bool(const std::string& key, ReadingPosition& pos)> loadPosition;
+  std::function<void(const std::string& key, const ReadingPosition& pos)> storePosition;
+
   /// \brief The folder the open dialog starts in.
   std::string libraryDir = "/";
 
@@ -149,7 +225,19 @@ class MobiReaderApp {
       noteFollowed();
       Position p;
       if (!doc_.resolveLink(target.c_str(), p)) return;
-      if (history_.size() < kMaxHistory) history_.push_back(Jump{starts_[current_], coverShown_});
+      if (history_.size() < kMaxHistory) {
+        // the pages up to the shown one: back returns to it with its page number,
+        // and the pages before it can be turned to again (e.g. the table of contents)
+        ReadingPosition j = readingPosition(kMaxPages);
+        // the memory stays bounded: the oldest jumps are dropped
+        size_t total = j.starts.size();
+        for (const ReadingPosition& h : history_) total += h.starts.size();
+        while (!history_.empty() && total > kMaxHistoryStarts) {
+          total -= history_.front().starts.size();
+          history_.erase(history_.begin());
+        }
+        history_.push_back(std::move(j));
+      }
       goTo(p);
     };
     text_.onSwipe = [this](bool toNext) {
@@ -272,8 +360,18 @@ class MobiReaderApp {
     history_.clear();
     imageCache_.clear();
     layout();
-    goTo(Position(0, 0));
-    if (cover_.has()) showCover();
+    // a book that was read before opens at its last page
+    bookKey_.clear();  // nothing is remembered while the book is loaded
+    const std::string key = bookKey();
+    ReadingPosition last;
+    if (findPosition(key, last)) {
+      showPosition(last);
+    } else {
+      goTo(Position(0, 0));
+      if (cover_.has()) showCover();
+    }
+    bookKey_ = key;
+    rememberPosition();
   }
 
   /// \brief Call from loop(): handles touch input and redraws when needed.
@@ -312,11 +410,10 @@ class MobiReaderApp {
   void previous() {
     if (coverShown_) return;
     if (current_ == 0 && !history_.empty()) {
-      // back from a followed link: the page it was followed from
-      const Jump j = history_.back();
+      // back from a followed link: the page it was followed from, with its number
+      ReadingPosition j = std::move(history_.back());
       history_.pop_back();
-      goTo(j.start);
-      if (j.cover) showCover();
+      showPosition(j);
     } else if (current_ == 0 && cover_.has()) {
       showCover();
     } else if (hasPrevious()) {
@@ -325,11 +422,43 @@ class MobiReaderApp {
   }
 
   /// \brief Starts a new page sequence at position p (e.g. a table of contents entry).
+  /// Its pages are numbered from 1 (the number of a position in the book is
+  /// only known when the pages before it were turned).
   void goTo(Position p) {
     starts_.assign(1, p);
+    base_ = 0;
     coverShown_ = false;
     showPage(0);
   }
+
+  /// \brief The shown page with the pages before it (at most maxStarts) and
+  /// its page number, e.g. to show it again with showPosition().
+  ReadingPosition readingPosition(size_t maxStarts = kPositionStarts) const {
+    ReadingPosition r;
+    if (starts_.empty() || maxStarts == 0) return r;
+    const size_t end = std::min<size_t>(current_ + 1, starts_.size());
+    const size_t from = end > maxStarts ? end - maxStarts : 0;
+    r.starts.assign(starts_.begin() + static_cast<std::ptrdiff_t>(from),
+                    starts_.begin() + static_cast<std::ptrdiff_t>(end));
+    r.firstNumber = base_ + static_cast<uint32_t>(from) + 1;
+    r.cover = coverShown_;
+    return r;
+  }
+
+  /// \brief Shows a position of readingPosition() (of the open book), with
+  /// its page number. Pages made for another size are fitted again.
+  void showPosition(const ReadingPosition& pos) {
+    if (!pos.valid()) return;
+    starts_ = pos.starts;
+    if (starts_.size() > kMaxPages) starts_.resize(kMaxPages);
+    base_ = pos.firstNumber - 1;
+    coverShown_ = false;
+    showPage(static_cast<uint32_t>(starts_.size() - 1));
+    if (pos.cover && cover_.has()) showCover();
+  }
+
+  /// \brief The key of the open book for loadPosition and storePosition.
+  const std::string& positionKey() const { return bookKey_; }
 
   /// \brief True if there is a page after the shown one.
   bool hasNext() const { return coverShown_ ? !starts_.empty() : current_ + 1 < starts_.size(); }
@@ -345,12 +474,13 @@ class MobiReaderApp {
   std::string pageText() const { return text_.text(); }
 
   /// \brief The number of the shown page, starting with 1.
-  uint32_t pageNumber() const { return current_ + 1; }
+  uint32_t pageNumber() const { return base_ + current_ + 1; }
 
   /// \brief Shows the cover page (if the book has a JPEG cover).
   void showCover() {
     coverShown_ = true;
     updateVisibility();
+    rememberPosition();
   }
 
   /// \brief True if the screen uses the dark theme (the default).
@@ -425,15 +555,19 @@ class MobiReaderApp {
   /// restorePages()).
   const std::vector<Position>& pageStarts() const { return starts_; }
   uint32_t pageIndex() const { return current_; }
+  /// \brief The page number of pageStarts()[0].
+  uint32_t firstPageNumber() const { return base_ + 1; }
   bool isCoverShown() const { return coverShown_; }
 
   /// \brief Shows page index of the page starts (from pageStarts() of a reader
   /// of the same book). Pages that were made for another size are fitted
   /// again when they are shown: nothing is left out or repeated.
-  void restorePages(const std::vector<Position>& starts, uint32_t index, bool cover) {
+  /// firstNumber is the page number of starts[0] (see firstPageNumber()).
+  void restorePages(const std::vector<Position>& starts, uint32_t index, bool cover, uint32_t firstNumber = 1) {
     if (starts.empty() || index >= starts.size()) return;
     starts_ = starts;
     starts_.resize(index + 1);  // the pages after it are fitted again
+    base_ = firstNumber >= 1 ? firstNumber - 1 : 0;
     history_.clear();
     coverShown_ = false;
     showPage(index);
@@ -506,19 +640,21 @@ class MobiReaderApp {
   }
   int32_t buttonWidth() const { return std::min<int32_t>(kButtonWidth, (app_.width() - 3 * kMargin) / 2); }
 
-  /// \brief A page that a link was followed from: its start, and whether the
-  /// cover was shown.
-  struct Jump {
-    Position start;
-    bool cover = false;
-  };
   static constexpr size_t kMaxHistory = 32;
+  /// page starts kept in the history in all (8 bytes each): the oldest jumps
+  /// are dropped to stay below it
+  static constexpr size_t kMaxHistoryStarts = kMaxPages;
 
   /// \brief A bookmark: the start of a page and its label.
   struct Bookmark {
-    Position start;
+    ReadingPosition pos;  // with the pages before it: its number is kept
     std::string label;
   };
+  /// page starts kept per bookmark and for the last page of a book (8 bytes
+  /// each): the pages before them can be turned to with their numbers
+  static constexpr size_t kPositionStarts = 64;
+  /// books whose last page is remembered without loadPosition/storePosition
+  static constexpr size_t kMaxRecentBooks = 8;
 
   /// \brief A link in the shown page text: the characters [begin, end) and the
   /// target that Doc::resolveLink() accepts.
@@ -1150,15 +1286,15 @@ class MobiReaderApp {
              app_.screen().dismissDialog();
              if (bookmarks_.size() >= kMaxBookmarks) return;
              Bookmark b;
-             b.start = coverShown_ ? starts_[0] : starts_[current_];
-             b.label = "Page " + std::to_string(current_ + 1);
+             b.pos = readingPosition();
+             b.label = coverShown_ ? std::string("Cover") : "Page " + std::to_string(pageNumber());
              bookmarks_.push_back(b);
            });
     y += rowHeight() + 4;
     for (size_t i = 0; i < bookmarks_.size(); ++i) {
       addRow(tinymd::Bounds(row0.x, y, row0.w, rowHeight()), bookmarks_[i].label, [this, i]() {
         app_.screen().dismissDialog();
-        goTo(bookmarks_[i].start);
+        showPosition(bookmarks_[i].pos);
       });
       y += rowHeight();
     }
@@ -1183,7 +1319,7 @@ class MobiReaderApp {
     tinygpu::IFont<RGB_T>& font = *(dark_ ? darkTheme_ : lightTheme_).typography.title;
     auto width = [&](const std::string& t) { return static_cast<int32_t>(font.measureTextWidth(t.c_str())); };
     // the page number, right-aligned next to the menu icon
-    const std::string number = std::to_string(current_ + 1);
+    const std::string number = std::to_string(pageNumber());
     pageLabel_.setText(number.c_str());
     pageLabel_.bounds = pageLabelBounds(width(number));
     // the title is cut to the width between its start and the page number (or the menu)
@@ -1285,6 +1421,7 @@ class MobiReaderApp {
     prev_.enabled = hasPrevious();
     next_.enabled = hasNext();
     updateVisibility();
+    rememberPosition();
   }
 
   /// \brief Reads up to kPageBytes of text from start. Returns true if the end of
@@ -1560,7 +1697,10 @@ class MobiReaderApp {
   static constexpr size_t kImageCache = 4;
   std::vector<CachedImage> imageCache_;
   std::vector<Bookmark> bookmarks_;
-  std::vector<Jump> history_;  // the pages that links were followed from
+  std::vector<ReadingPosition> history_;  // the pages that links were followed from
+  uint32_t base_ = 0;                     // the number of pages before starts_[0]
+  std::string bookKey_;                   // the open book (see bookKey()); empty while loading
+  std::vector<std::pair<std::string, ReadingPosition>> recent_;  // see rememberPosition()
   tinymd::ListItem<RGB_T> settingsItem_;
   tinymd::ListItem<RGB_T> aboutItem_;
   tinymd::ListItem<RGB_T> closeItem_;
@@ -1641,6 +1781,62 @@ class MobiReaderApp {
     fileDialog_.setTheme(theme);
     bookmarksPanel_.setTheme(theme);
   }
+  /// \brief The key of the open book (for loadPosition/storePosition): a
+  /// hash of its title, author and structure, e.g. "1a2b3c4d".
+  std::string bookKey() {
+    uint32_t h = 2166136261u;  // FNV-1a
+    auto add = [&h](const void* data, size_t n) {
+      const uint8_t* p = static_cast<const uint8_t*>(data);
+      for (size_t i = 0; i < n; ++i) {
+        h ^= p[i];
+        h *= 16777619u;
+      }
+    };
+    const Metadata& md = doc_.metadata();
+    add(md.title, strlen(md.title));
+    add("\n", 1);
+    add(md.author, strlen(md.author));
+    const Info& info = doc_.info();
+    const uint32_t fields[] = {info.textLength, info.recordCount, info.coverRecord};
+    add(fields, sizeof(fields));
+    char key[12];
+    snprintf(key, sizeof(key), "%08lx", static_cast<unsigned long>(h));
+    return key;
+  }
+
+  /// \brief The last position of the book: from loadPosition, else from the
+  /// recently opened books.
+  bool findPosition(const std::string& key, ReadingPosition& pos) {
+    if (loadPosition && loadPosition(key, pos) && pos.valid()) return true;
+    for (const auto& r : recent_) {
+      if (r.first == key) {
+        pos = r.second;
+        return pos.valid();
+      }
+    }
+    return false;
+  }
+
+  /// \brief Remembers the shown page as the last position of the open book
+  /// (if it changed): in recent_ and with storePosition.
+  void rememberPosition() {
+    if (bookKey_.empty() || starts_.empty()) return;  // no book, or it is loaded
+    ReadingPosition pos = readingPosition();
+    auto it = recent_.begin();
+    while (it != recent_.end() && it->first != bookKey_) ++it;
+    if (it != recent_.end()) {
+      const ReadingPosition& old = it->second;
+      if (old.cover == pos.cover && old.pageNumber() == pos.pageNumber() && old.starts.back() == pos.starts.back()) {
+        return;  // the same page: nothing to store
+      }
+      recent_.erase(it);
+    } else if (recent_.size() >= kMaxRecentBooks) {
+      recent_.erase(recent_.begin());  // the book that was opened longest ago
+    }
+    recent_.emplace_back(bookKey_, pos);
+    if (storePosition) storePosition(bookKey_, recent_.back().second);
+  }
+
   /// \brief A tap followed a link or opened an image (see takeFollowed()).
   void noteFollowed() {
     followed_ = true;

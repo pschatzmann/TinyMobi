@@ -43,6 +43,7 @@ if(TINYMOBI_BUILD_EXAMPLES)
   find_package(SDL2 QUIET)
   if(SDL2_FOUND)
     add_subdirectory(tools/gui-screenshots)
+    add_subdirectory(tools/gui-tests)
   endif()
 endif()
 
@@ -77,6 +78,13 @@ if(TINYMOBI_BUILD_TESTS)
           && test -s '${TINYMOBI_GUI_SHOTS_DIR}/cover.bmp' && test -s '${TINYMOBI_GUI_SHOTS_DIR}/page1.bmp' \
           && test -s '${TINYMOBI_GUI_SHOTS_DIR}/settings.bmp'")
       set_tests_properties(gui.screenshots PROPERTIES LABELS "gui")
+    endif()
+
+    # The GUI with gestures: reading positions, taps on links, the modal dialog.
+    # It needs a book (with links on its first pages for the tap tests).
+    if(TARGET gui-tests AND TINYMOBI_EXAMPLE_BOOK AND EXISTS "${TINYMOBI_EXAMPLE_BOOK}")
+      add_test(NAME gui.tests COMMAND $<TARGET_FILE:gui-tests>)
+      set_tests_properties(gui.tests PROPERTIES LABELS "gui" ENVIRONMENT "SDL_VIDEODRIVER=dummy")
     endif()
 
     # Real books (optional)
