@@ -51,8 +51,9 @@ from memory or from an SD card, one record at a time, into a fixed buffer.
 Built on TinyMaterialDesign and TinyFonts, see `src/TinyMobi/MobiReaderApp.h`.
 
 - Page-by-page reading with swipe navigation (also from the page margins).
-- Tappable links: the table of contents is part of the text. Other taps on the
-  page call `onTapPage`, e.g. to toggle an immersive mode.
+- Tappable links, shown in blue: the table of contents is part of the text. Other
+  taps on the page call `onTapPage`. A double tap calls `onDoubleTapPage`, e.g. to
+  toggle an immersive mode without getting confused with a tap on a link.
 - Headings, images in the text (JPEG, PNG and GIF, tap to view full screen), a title
   bar with the page number, and the JPEG cover on the first page.
 - The title bar can be hidden (`setTitleBarVisible()`) and given its own colors

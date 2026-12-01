@@ -8,6 +8,7 @@
  */
 #include <stdio.h>
 
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <string>
@@ -101,6 +102,22 @@ class MobiReaderApp {
   /// \brief The extensions of the books in the open dialog, e.g. ".mobi,.azw3".
   std::string bookExtensions = ".mobi,.azw,.azw3,.prc";
 
+  /// \brief The title of the open dialog.
+  std::string fileDialogTitle = "Open book";
+
+  /// \brief Shows the open dialog modally over the whole screen (on a scrim),
+  /// like the dialogs of a system, instead of below the title bar. It always has
+  /// a Cancel: when no book is open, Cancel also closes the reader (onClose, if
+  /// set; otherwise the empty reader with its menu is shown). Read in begin():
+  /// changes after begin() have no effect.
+  bool modalFileDialog = false;
+
+  /// \brief True while the open dialog is shown.
+  bool isFileDialogOpen() const {
+    // the modal dialog is open while the screen presents it (not replaced by the host)
+    return fileDialogOpen_ && (!modal_ || modalPresented());
+  }
+
   /// \brief Creates the GUI on a board (e.g. DefaultBoard) for an open document,
   /// which must outlive the GUI. The cover is decoded in begin().
   MobiReaderApp(tinygpu::LCDBoard& board, Doc& doc)
@@ -123,9 +140,13 @@ class MobiReaderApp {
     app_.begin();
     tinymd::Screen<RGB_T>& screen = app_.screen();
     text_.setRole(tinymd::TypographyRole::kBody);
-    text_.onImage = [this](uint32_t record) { openImage(record); };
+    text_.onImage = [this](uint32_t record) {
+      noteFollowed();
+      openImage(record);
+    };
     imageView_.onClose = [this]() { app_.screen().dismissDialog(); };
     text_.onLink = [this](const std::string& target) {
+      noteFollowed();
       Position p;
       if (!doc_.resolveLink(target.c_str(), p)) return;
       if (history_.size() < kMaxHistory) history_.push_back(Jump{starts_[current_], coverShown_});
@@ -152,6 +173,15 @@ class MobiReaderApp {
     swipeArea_.onTap = [this]() {
       if (onTapPage) onTapPage();
     };
+    text_.onDoubleTap = [this]() {
+      if (onDoubleTapPage) onDoubleTapPage();
+    };
+    swipeArea_.onDoubleTap = [this]() {
+      if (takeFollowed()) return;  // the first tap followed a link
+      if (onDoubleTapPage) onDoubleTapPage();
+    };
+    text_.takeFollowed = [this]() { return takeFollowed(); };
+    text_.linkColor = PageTextBlock::linkColorFor(dark_);
     swipeArea_.onSwipe = [this](bool toNext) {
       if (toNext) {
         next();
@@ -165,8 +195,16 @@ class MobiReaderApp {
     screen.addWidget(next_);
     screen.addWidget(cover_.view);
     screen.addWidget(menuButton_);
-    screen.addFixedWidget(fileDialog_.panel());
-    fileDialog_.panel().visible = false;
+    screen_ = &screen;
+    lastW_ = app_.width();
+    lastH_ = app_.height();
+    modal_ = modalFileDialog;  // fixed from here on (see modalFileDialog)
+    if (modal_) {
+      modalHost_.inner = &fileDialog_.panel();
+    } else {
+      screen.addFixedWidget(fileDialog_.panel());
+      fileDialog_.panel().visible = false;
+    }
     layout();
     if (doc_.isOpen()) {
       loadBook();
@@ -178,8 +216,6 @@ class MobiReaderApp {
   /// \brief Shows the open dialog: the books of libraryDir. Tapping a book opens it.
   /// Cancel is shown when a book is open.
   void openFileDialog() {
-    const int32_t w = app_.width();
-    const int32_t h = app_.height();
     fileDialog_.listDirectory = listFiles;
     fileDialog_.onSelect = [this](const std::string& path) {
       closeFileDialog();
@@ -190,21 +226,34 @@ class MobiReaderApp {
         reopenDialog_ = true;
       }
     };
-    fileDialog_.onCancel = doc_.isOpen() ? std::function<void()>([this]() { closeFileDialog(); })
-                                         : std::function<void()>();
+    if (doc_.isOpen()) {
+      fileDialog_.onCancel = [this]() { closeFileDialog(); };
+    } else if (modal_) {
+      // the modal dialog covers the title bar: Cancel is the only way out.
+      // onClose is called by update(), not from the button of the dialog: it
+      // may delete the reader (and with it the dialog)
+      fileDialog_.onCancel = [this]() {
+        closeFileDialog();
+        closeRequested_ = true;
+      };
+    } else {
+      fileDialog_.onCancel = std::function<void()>();
+    }
     fileDialog_.setTheme(dialogTheme());
-    fileDialog_.open(tinymd::Bounds(8, titleHeight() + 4, w - 16, h - titleHeight() - 12), "Open book", libraryDir,
-                     bookExtensions);
-    // a fixed widget, not a dialog: the title bar and its menu stay usable
-    fileDialog_.panel().visible = true;
+    fileDialogOpen_ = true;
+    showFileDialog(libraryDir);
+    // modal: over the whole screen; otherwise a fixed widget below the title
+    // bar, whose menu stays usable
+    if (modal_) app_.screen().presentDialog(modalHost_);
     setPageInputEnabled(false);
     app_.screen().invalidate();
   }
 
   /// \brief Hides the open dialog (e.g. when the menu is opened).
   void closeFileDialog() {
-    fileDialog_.panel().visible = false;
-    setPageInputEnabled(true);
+    // only the own dialog: the host may have replaced it with another one
+    if (modal_ && modalPresented()) app_.screen().dismissDialog();
+    hideFileDialog();
     app_.screen().invalidate();
   }
 
@@ -233,8 +282,20 @@ class MobiReaderApp {
       reopenDialog_ = false;
       openFileDialog();
     }
+    // a folder change that was not applied yet (e.g. a row chosen with click())
     if (fileDialog_.poll()) app_.screen().invalidate();
     app_.update();
+    if (app_.width() != lastW_ || app_.height() != lastH_) resized();
+    if (modal_ && fileDialogOpen_ && !modalPresented()) {
+      // the screen no longer presents the dialog (dismissed or replaced by the host)
+      hideFileDialog();
+    }
+    if (closeRequested_) {
+      // the last thing done here: onClose may delete the reader
+      closeRequested_ = false;
+      const std::function<void()> close = onClose;  // onClose may be destroyed with the reader
+      if (close) close();
+    }
   }
 
   /// \brief Shows the next page, if there is one.
@@ -298,6 +359,7 @@ class MobiReaderApp {
   /// \brief Switches between the dark and the light theme.
   void setDark(bool dark) {
     dark_ = dark;
+    text_.linkColor = PageTextBlock::linkColorFor(dark);
     const MaterialTheme<RGB_T>& theme = dark ? darkTheme_ : lightTheme_;
     app_.screen().setTheme(theme);
     settings_.setTheme(theme);
@@ -351,7 +413,12 @@ class MobiReaderApp {
   bool isTitleBarVisible() const { return titleBarVisible_; }
 
   /// \brief Called when the page text is tapped outside of links and images.
+  /// The first tap of a double tap is reported here as well.
   std::function<void()> onTapPage;
+  /// \brief Called when the page is double tapped outside of links and images,
+  /// e.g. to switch an immersive mode. Unlike a single tap, it is not mixed up
+  /// with a tap on a link: a double tap whose first tap followed a link is ignored.
+  std::function<void()> onDoubleTapPage;
 
   /// \brief The starts of the pages known so far and the index of the shown
   /// one, e.g. to give them to a new reader for another screen size (see
@@ -519,6 +586,17 @@ class MobiReaderApp {
     std::function<void(bool)> onSwipe;
     /// \brief A tap that is not on a link or an image.
     std::function<void()> onTap;
+    /// \brief A double tap that is not on a link or an image (and whose first
+    /// tap did not follow a link or open an image).
+    std::function<void()> onDoubleTap;
+    /// \brief True if the first tap of a double tap followed a link or opened
+    /// an image (anywhere: the taps may hit different widgets); clears it.
+    std::function<bool()> takeFollowed;
+    /// \brief The color of the links (see setDark()).
+    RGB_T linkColor = linkColorFor(true);
+
+    /// \brief A blue for links that reads well on the dark or the light theme.
+    static RGB_T linkColorFor(bool dark) { return dark ? RGB_T(0x64, 0xB5, 0xF6) : RGB_T(0x15, 0x65, 0xC0); }
     /// \brief Called with the target of a tapped link.
     std::function<void(const std::string&)> onLink;
     /// \brief Called with the PalmDB record of a tapped image.
@@ -534,6 +612,8 @@ class MobiReaderApp {
       for (const PageLink& l : links) linkChars += l.end - l.begin;
       spacing_ = (!text.empty() && linkChars * 2 > text.size()) ? kLinkSpacing : kSpacing;
       links_ = std::move(links);
+      // sorted for isLink()
+      std::sort(links_.begin(), links_.end(), [](const PageLink& a, const PageLink& b) { return a.begin < b.begin; });
       headings_ = std::move(headings);
       this->setText(text.c_str());
       linesValid_ = false;
@@ -570,13 +650,39 @@ class MobiReaderApp {
         }
         if (l.text.empty()) continue;
         const RGB_T color = l.heading ? t.colors.onSurface : t.colors.onSurfaceVariant;
-        l.font->drawText(target, static_cast<int16_t>(this->bounds.x), static_cast<int16_t>(l.y), l.text.c_str(),
-                         color, background, false);
+        if (l.runs.empty()) {
+          l.font->drawText(target, static_cast<int16_t>(this->bounds.x), static_cast<int16_t>(l.y), l.text.c_str(),
+                           color, background, false);
+          continue;
+        }
+        // a line with links: its runs (laid out in layoutLines()), the links in blue
+        for (const Run& r : l.runs) {
+          l.font->drawText(target, static_cast<int16_t>(this->bounds.x + r.x), static_cast<int16_t>(l.y),
+                           r.text.c_str(), r.link ? linkColor : color, background, false);
+        }
       }
     }
 
     bool onGesture(const tinygpu::GestureEvent& event) override {
       if (event.phase != tinygpu::GesturePhase::kEnded) return false;
+      if (event.type == tinygpu::GestureType::kDoubleTap) {
+        // the second tap after following a link (e.g. on the page the link
+        // showed) is neither a double tap nor a tap
+        if (takeFollowed && takeFollowed()) return true;
+        // a quick tap on a link or an image after another tap: a tap
+        std::string target;
+        if (onLink && linkAt(event.point.x, event.point.y, target)) {
+          onLink(target);
+          return true;
+        }
+        uint32_t record = 0;
+        if (onImage && imageAt(event.point.x, event.point.y, record)) {
+          onImage(record);
+          return true;
+        }
+        if (onDoubleTap) onDoubleTap();
+        return true;
+      }
       if (event.type == tinygpu::GestureType::kTap) {
         std::string target;
         if (onLink && linkAt(event.point.x, event.point.y, target)) {
@@ -618,7 +724,15 @@ class MobiReaderApp {
       size_t linePos;  // index in the line it is drawn in
     };
 
+    /// A part of a line that is all link or all text (see layoutRuns()).
+    struct Run {
+      std::string text;
+      int32_t x = 0;  // offset from the left of the text area
+      bool link = false;
+    };
+
     struct Line {
+      std::vector<Run> runs;     // only for a line with links
       std::string text;          // the words joined by single spaces
       std::vector<Word> words;
       tinygpu::IFont<RGB_T>* font = nullptr;
@@ -696,6 +810,7 @@ class MobiReaderApp {
       }
       int32_t y = this->bounds.y;
       for (Line& l : out) {
+        if (!links_.empty() && l.pic == nullptr && !l.text.empty()) layoutRuns(l);
         l.y = y;
         l.height = (l.pic != nullptr ? static_cast<int32_t>(l.pic->height())
                                      : static_cast<int32_t>(l.font->getHeight(1))) + spacing_;
@@ -808,6 +923,39 @@ class MobiReaderApp {
       return false;
     }
 
+    /// \brief True if the word is part of a link (as for a tap, see linkAt()).
+    /// links_ is sorted by begin (see setPage()): a binary search.
+    bool isLink(const Word& w) const {
+      auto it = std::upper_bound(links_.begin(), links_.end(), w.begin,
+                                 [](size_t pos, const PageLink& k) { return pos < k.begin; });
+      if (it == links_.begin()) return false;
+      --it;
+      return w.begin < it->end;
+    }
+
+    /// \brief The runs of a line with links: words that are all links or all
+    /// text, each with its text and x offset. None if the line has no link.
+    void layoutRuns(Line& l) const {
+      l.runs.clear();
+      bool anyLink = false;
+      for (const Word& w : l.words) anyLink = anyLink || isLink(w);
+      if (!anyLink) return;
+      size_t run = 0;  // the first word of the run
+      while (run < l.words.size()) {
+        const bool link = isLink(l.words[run]);
+        size_t last = run;
+        while (last + 1 < l.words.size() && isLink(l.words[last + 1]) == link) ++last;
+        const size_t from = l.words[run].linePos;
+        const size_t to = l.words[last].linePos + (l.words[last].end - l.words[last].begin);
+        Run r;
+        r.text = l.text.substr(from, to - from);
+        r.x = static_cast<int32_t>(l.font->measureTextWidth(l.text.substr(0, from).c_str()));
+        r.link = link;
+        l.runs.push_back(std::move(r));
+        run = last + 1;
+      }
+    }
+
     std::vector<PageLink> links_;
     std::vector<Span> headings_;
     std::vector<PageImage> images_;
@@ -893,7 +1041,7 @@ class MobiReaderApp {
     closeItem_ = tinymd::ListItem<RGB_T>(menu_.itemRect(5, itemH), "Close");
     closeItem_.onClick = [this]() {
       app_.screen().dismissDialog();
-      if (onClose) onClose();
+      closeRequested_ = true;  // see update(): onClose may delete the reader
     };
     menu_.addItem(closeItem_);
     menu_.onOutsideTap = [this]() { app_.screen().dismissDialog(); };
@@ -1433,25 +1581,47 @@ class MobiReaderApp {
 
   /// The page below the title bar without drawing: a swipe left or right
   /// that does not start on the text (e.g. in its margins) turns the page.
-  class SwipeArea : public tinymd::Widget<RGB_T> {
+  /// A double tap is reported as such (onDoubleTap), not as a second tap.
+  class PageGestureArea : public tinymd::GestureArea<RGB_T> {
    public:
-    std::function<void(bool toNext)> onSwipe;
-    std::function<void()> onTap;
-    void draw(tinygpu::ISurface<RGB_T>&) override {}
+    std::function<void()> onDoubleTap;
     bool onGesture(const tinygpu::GestureEvent& event) override {
-      if (event.phase != tinygpu::GesturePhase::kEnded) return false;
-      if (event.type == tinygpu::GestureType::kTap && onTap) {
-        onTap();
+      if (event.type == tinygpu::GestureType::kDoubleTap) {
+        if (event.phase != tinygpu::GesturePhase::kEnded || !onDoubleTap) return false;
+        onDoubleTap();
         return true;
       }
-      if (event.type == tinygpu::GestureType::kSwipeLeft || event.type == tinygpu::GestureType::kSwipeRight) {
-        if (onSwipe) onSwipe(event.type == tinygpu::GestureType::kSwipeLeft);
-        return true;
-      }
-      return false;
+      return tinymd::GestureArea<RGB_T>::onGesture(event);
     }
   };
-  SwipeArea swipeArea_;
+  PageGestureArea swipeArea_;
+
+  /// The modal open dialog as presented to the screen: a scrim over the whole
+  /// screen, then the panel of the dialog. Its children are those of the panel,
+  /// so the direct (banded) render path still draws them one by one.
+  class ModalHost : public tinymd::Widget<RGB_T> {
+   public:
+    tinymd::Widget<RGB_T>* inner = nullptr;
+    void draw(tinygpu::ISurface<RGB_T>& target) override {
+      tinymd::drawScrim(target);
+      if (inner != nullptr) inner->draw(target);
+    }
+    void drawBackground(tinygpu::ISurface<RGB_T>& target) override {
+      tinymd::drawScrim(target);
+      if (inner != nullptr) inner->drawBackground(target);
+    }
+    int childCount() const override { return inner != nullptr ? inner->childCount() : 0; }
+    tinymd::Widget<RGB_T>* child(int index) override { return inner != nullptr ? inner->child(index) : nullptr; }
+    bool onGesture(const tinygpu::GestureEvent& event) override {
+      return inner != nullptr && inner->onGesture(event);
+    }
+    bool update(uint32_t nowMs) override { return inner != nullptr && inner->update(nowMs); }
+    bool isDraggable() const override { return inner != nullptr && inner->isDraggable(); }
+    bool isDraggableAt(int32_t x, int32_t y) const override { return inner != nullptr && inner->isDraggableAt(x, y); }
+    // setTheme() is not passed on: the panel keeps the dialog theme
+  };
+  ModalHost modalHost_;
+  bool modal_ = false;  // modalFileDialog as of begin()
   bool titleBarVisible_ = true;
   tinymd::Typography<RGB_T> dialogTypography_;
   bool hasDialogTypography_ = false;
@@ -1471,6 +1641,56 @@ class MobiReaderApp {
     fileDialog_.setTheme(theme);
     bookmarksPanel_.setTheme(theme);
   }
+  /// \brief A tap followed a link or opened an image (see takeFollowed()).
+  void noteFollowed() {
+    followed_ = true;
+    followedAt_ = tinymd::App<RGB_T>::nowMillis();
+  }
+  /// \brief True if the last tap followed a link or opened an image so recently
+  /// that the tap now is the second of a double tap with it; clears it. The
+  /// time limit drops a state that a tap on another widget left behind.
+  bool takeFollowed() {
+    const tinygpu::GestureDetector& g = app_.gestures();
+    const uint32_t window = static_cast<uint32_t>(g.doubleTapMaxGapMs) + g.tapMaxDurationMs;
+    const bool recent = followed_ && tinymd::App<RGB_T>::nowMillis() - followedAt_ <= window;
+    followed_ = false;
+    return recent;
+  }
+  /// \brief Opens the dialog at dir with the bounds for the current screen size.
+  void showFileDialog(const std::string& dir) {
+    const int32_t w = app_.width();
+    const int32_t h = app_.height();
+    if (modal_) {
+      fileDialog_.open(tinymd::Bounds(8, 8, w - 16, h - 16), fileDialogTitle.c_str(), dir, bookExtensions);
+      // the host draws the scrim; it keeps the dialog theme of the panel
+      modalHost_.bounds = tinymd::Bounds(0, 0, w, h);
+    } else {
+      fileDialog_.open(tinymd::Bounds(8, titleHeight() + 4, w - 16, h - titleHeight() - 12), fileDialogTitle.c_str(),
+                       dir, bookExtensions);
+    }
+    fileDialog_.panel().visible = true;  // hidden by hideFileDialog()
+  }
+  /// \brief The state of a closed dialog (without dismissing it from the screen).
+  void hideFileDialog() {
+    fileDialogOpen_ = false;
+    fileDialog_.panel().visible = false;
+    setPageInputEnabled(true);
+  }
+  /// \brief True if the screen presents the modal dialog (and not another one).
+  bool modalPresented() const { return screen_ != nullptr && screen_->presentedDialog() == &modalHost_; }
+  /// \brief The board changed its size (e.g. a viewport that became full
+  /// screen): the layout, the shown page and an open dialog follow it.
+  void resized() {
+    lastW_ = app_.width();
+    lastH_ = app_.height();
+    layout();
+    if (!starts_.empty() && !coverShown_) {
+      starts_.resize(current_ + 1);  // the pages after it are fitted again
+      showPage(current_);
+    }
+    if (fileDialogOpen_) showFileDialog(fileDialog_.directory());
+    app_.screen().invalidate();
+  }
   /// \brief The page below the open dialog does not react to gestures
   /// (e.g. a swipe in the strip beside the dialog).
   void setPageInputEnabled(bool on) {
@@ -1481,6 +1701,12 @@ class MobiReaderApp {
   std::vector<uint32_t> rawIndex_;       // see setText(): the raw index of each shown character
   bool coverShown_ = false;
   bool reopenDialog_ = false;
+  bool fileDialogOpen_ = false;
+  bool closeRequested_ = false;  // onClose is called by update()
+  bool followed_ = false;        // see noteFollowed()
+  uint32_t followedAt_ = 0;
+  tinymd::Screen<RGB_T>* screen_ = nullptr;  // see modalPresented()
+  size_t lastW_ = 0, lastH_ = 0;             // the size of the layout (see resized())
   bool dark_ = true;
   bool buttonsVisible_ = false;
   bool pageNumberVisible_ = true;
